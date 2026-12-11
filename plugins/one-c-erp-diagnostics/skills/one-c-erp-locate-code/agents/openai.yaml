@@ -1,0 +1,3 @@
+interface:
+  display_name: "Поиск кода 1С"
+  short_description: "Поиск кода 1С по объекту и методу"

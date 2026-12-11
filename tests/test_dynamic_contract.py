@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PLUGIN = ROOT / "plugins" / "one-c-erp-diagnostics"
-PLUGIN_VERSION = "0.5.0"
+PLUGIN_VERSION = "0.5.1"
 
 
 def load_artifact_module():
@@ -107,7 +107,9 @@ class DynamicContractTests(unittest.TestCase):
             "one-c-erp-release-difference",
             "one-c-erp-open-source-intake",
             "one-c-erp-local-static-analysis",
+            "one-c-erp-locate-code",
             "one-c-erp-incident-search",
+            "one-c-erp-read-registrar-movements",
             "one-c-erp-test-bridge",
             "one-c-erp-ui-design",
         }
@@ -115,7 +117,7 @@ class DynamicContractTests(unittest.TestCase):
             path.parent.name
             for path in (PLUGIN / "skills").glob("*/SKILL.md")
         }
-        self.assertEqual(len(actual), 35)
+        self.assertEqual(len(actual), 37)
         self.assertTrue(required.issubset(actual))
 
     def test_artifact_adapter_rejects_unsupported_and_nonempty_output(self) -> None:

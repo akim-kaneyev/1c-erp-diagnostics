@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.1 (candidate)
+
+- Add scoped read-only skills for locating 1C source and reconciling accounting entries and register movements for one registrar. Include a synthetic server example and offline acceptance checks.
+
 ## 0.5.0 — 2026-11-15
 
 - prevent simultaneous workbench processes from overwriting one material directory; release workspace ownership on shutdown or process exit;

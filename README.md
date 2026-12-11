@@ -7,7 +7,7 @@
 <p align="center">
   <a href="https://github.com/akim-kaneyev/1c-erp-diagnostics/actions/workflows/validate.yml"><img alt="Validation" src="https://github.com/akim-kaneyev/1c-erp-diagnostics/actions/workflows/validate.yml/badge.svg" /></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-gold.svg" /></a>
-  <img alt="Version 0.5.0" src="https://img.shields.io/badge/version-0.5.0-0D1B2A.svg" />
+  <img alt="Version 0.5.1" src="https://img.shields.io/badge/version-0.5.1-0D1B2A.svg" />
   <img alt="Public Preview" src="https://img.shields.io/badge/status-public%20preview-2563EB.svg" />
   <img alt="1C ERP" src="https://img.shields.io/badge/domain-1C%3AERP-F5B800.svg" />
 </p>
@@ -224,9 +224,9 @@ The eval suite is validated in CI. A plugin version is runtime-accepted only aft
 
 ## Status
 
-**v0.5.0 Public Preview release candidate.** Adds an opt-in [local workbench](docs/WORKBENCH.md) for authenticated read capture, private cases, notes, source packages and deterministic row checks. Includes first-party fixed-command read-only bridge source; build/install/live acceptance are separate. Retains Unica 0.13.0, the immutable file viewer and 35 reviewed skills. It preserves the five-plugin marketplace, 26-case strict suite, original Velis assets and existing diagnostic contracts.
+**v0.5.1 Public Preview release candidate.** Adds two read-only skills for [locating 1C source code](plugins/one-c-erp-diagnostics/skills/one-c-erp-locate-code/SKILL.md) and [reading entries for one registrar](plugins/one-c-erp-diagnostics/skills/one-c-erp-read-registrar-movements/SKILL.md). The package includes 37 skills, the immutable file viewer and an opt-in [local workbench](docs/WORKBENCH.md) for authenticated evidence capture in a selected test environment. The five-plugin marketplace includes Unica 0.13.0. The project includes the 26-case strict suite and original Velis assets.
 
-Protected PR CI, CodeQL and exact-version clean-session acceptance are tracked separately. Version 0.3.11 passed its complete 26-case run for accepted source `13e5d9b09b09028985bfd439eca045de7f6a567d`; merged main `d69db19504e7525ea1c1e95146c3b2070ab8b5f0` has the identical Git tree. Version 0.4.0 also passed all 26 cases at accepted source `dd351682e6eb14520308824d2b0e7e44323dae88`, merged as `17f92b7e9e3303546341f082dae3faf4582e9a11` with an identical tree (PR #43). These historical runs do not automatically accept changed v0.5.0 package contents. See [Windows plugin updates](docs/PLUGIN_UPDATES.md). See the candidate PR evidence and [runtime acceptance procedure](docs/RUNTIME_ACCEPTANCE.md).
+Protected PR CI, CodeQL and exact-version clean-session acceptance are tracked separately. Version 0.3.11 passed its complete 26-case run for accepted source `13e5d9b09b09028985bfd439eca045de7f6a567d`; merged main `d69db19504e7525ea1c1e95146c3b2070ab8b5f0` has the identical Git tree. Version 0.4.0 also passed all 26 cases at accepted source `dd351682e6eb14520308824d2b0e7e44323dae88`, merged as `17f92b7e9e3303546341f082dae3faf4582e9a11` with an identical tree (PR #43). Each run applies to its recorded source tree. See the [runtime acceptance procedure](docs/RUNTIME_ACCEPTANCE.md) and [Windows plugin updates](docs/PLUGIN_UPDATES.md).
 
 Public preview means the workflow is usable and safety-tested, but host capabilities, companion availability and cross-plugin delegation may vary by ChatGPT/Codex plan, workspace, session and permissions. Gate 0 must always report actual runtime state outside deterministic synthetic eval snapshots.
 
