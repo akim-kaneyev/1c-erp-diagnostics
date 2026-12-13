@@ -1,6 +1,10 @@
 # Updating the two installed plugins on Windows
 
-The primary plugin and Unica remain independently installed under the stable `one-c-erp-diagnostics-marketplace` identity. Version 0.4.1 pins Unica 0.13.0 to the official marketplace commit `885ca40dffd127dc29715f637d2ebdd7846b8b6e`.
+The primary plugin and Unica remain independently installed under the stable `one-c-erp-diagnostics-marketplace` identity. Version 0.5.1 pins Unica 0.17.0 to the official marketplace commit `6251bfc23234a50ea8580e969a1f8bc5a921de33`.
+
+## Before starting Unica 0.17.0
+
+Review the [vendor update notes](https://github.com/IngvarConsulting/unica-marketplace/blob/v0.17.0/plugins/unica/README.md). Check for the retired `providers.kb-1ci` section, `search_git_grep_timeout_seconds` and the rename from `search_rlm_timeout_seconds` to `search_semantic_timeout_seconds`. Keep existing settings until their actual use is established. The vendor enables internal error reports by default. Set `UNICA_ERROR_REPORTING=0` in the host environment before starting a new host and daemon where required. A shared daemon keeps its original environment.
 
 ## Why access can fail
 
@@ -28,8 +32,12 @@ Run only the relevant install command when that plugin changed. If the same vers
 
 Open a new Codex task after an update so its MCP server and tool schemas come from the new version. Preserve the existing task history. Verify installed manifest versions, file hashes, both enabled flags, user-scope skill discovery and fresh-host MCP startup with offline synthetic inputs. A successful install does not attest a live 1C database or a business-accounting result.
 
+## Recovery checks
+
+Use a private isolated copy or a synthetic interrupted task. Keep the current daemon state and its original access controls intact. The endpoint belongs to a particular process and core identity. Do not copy it into a different version. Compare the same task and receipt records, verify the expected terminal state by ID, then start the test service again. An unknown outcome requires reconciliation before a retry. Preserve the original records and use read-only review if the service fails. Never edit a live ledger.
+
 ## Acceptance scope and rollback
 
-The primary app and diagnostic plugin both report 0.4.1. The viewer is rebuilt with the matching version and retains its behavior. UI acceptance and 1C runtime acceptance remain separate. The 1C HTTP test bridge is not installed or started by this update.
+The primary app and diagnostic plugin both report 0.5.1. The viewer is rebuilt with the matching version and retains its behavior. UI acceptance and 1C runtime acceptance remain separate. This update leaves the live Bridge and its local commands untouched.
 
-Rollback restores the prior reviewed marketplace pin and primary package through the same supported install flow and starts a fresh task. Do not modify the user's database, credentials, licenses or companion configuration to make an update pass.
+Rollback restores Diagnostics 0.5.0 and Unica 0.13.0 from the previously reviewed marketplace revision through the same supported install flow and starts a fresh task. Do not modify the user's database, credentials, licenses or companion configuration to make an update pass.

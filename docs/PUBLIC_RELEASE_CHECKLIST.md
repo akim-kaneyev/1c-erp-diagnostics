@@ -1,8 +1,8 @@
-# Public release checklist — v0.5.0
+# Public release checklist — v0.5.1
 
 ## Repository and package
 
-- [x] Unica 0.13.0 is pinned to canonical marketplace commit `885ca40dffd127dc29715f637d2ebdd7846b8b6e`.
+- [x] Unica 0.17.0 is pinned to canonical marketplace commit `6251bfc23234a50ea8580e969a1f8bc5a921de33`.
 - [x] Versioned provenance and LGPL-3.0-or-later boundary are documented; external implementation is not copied.
 - [x] Windows update procedure separates catalog refresh from replacing a running unchanged cache.
 - [x] Five plugin identities, 35 primary skills, Gate 0–10, EVAL_RESULT_JSON and Velis assets are retained.
@@ -12,12 +12,13 @@
 
 ## Exact installed acceptance
 
-- [ ] Confirm actual installed primary 0.5.0 and Unica 0.13.0 files match reviewed source hashes.
+- [ ] Confirm actual installed primary 0.5.1 and Unica 0.17.0 files match reviewed source hashes.
 - [ ] Confirm both saved enabled flags and user-scope skills in separate workspaces.
-- [ ] Start a fresh host; enumerate Unica 0.13.0 MCP schemas and exercise offline synthetic operations.
-- [ ] Execute all 26 clean diagnostic sessions against exact installed 0.5.0, then strictly validate logs/manifests.
+- [ ] Start a fresh host; enumerate Unica 0.17.0 MCP schemas and exercise offline synthetic operations.
+- [ ] Check interrupted handoff recovery on private, isolated copies and verify the missing-object refusal. Review error-reporting policy before launching the host.
+- [ ] Execute all 26 clean diagnostic sessions against exact installed 0.5.1, then strictly validate logs/manifests.
 - [ ] Confirm main has the accepted tree and the final GitHub installation has the same package hashes.
-- [ ] Confirm the viewer/workbench 0.5.0 rebuild matches source/version identities and retains its UI behavior.
+- [ ] Confirm the viewer/workbench 0.5.1 rebuild matches source/version identities and retains its UI behavior.
 
 ## Public presentation and release
 

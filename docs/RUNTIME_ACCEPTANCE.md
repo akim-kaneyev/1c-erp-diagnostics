@@ -33,6 +33,8 @@ Version 0.3.11 subsequently passed all 26 cases for accepted source `13e5d9b09b0
 
 Version 0.5.0 adds the opt-in authenticated workbench and first-party read-only bridge. It requires its own complete installed-package run; historical results cannot accept the changed package. Frontend interactions, local API controls, native CFE applicability and live test-bridge probes are checked separately from the 26 diagnostic cases.
 
+Version 0.5.1 updates the independent Unica pin and the packaged companion guidance. Validate the rebuilt viewer, the full 26-case suite for the exact primary package, and the companion separately. For Unica compare the startup result on isolated, equivalent task records before and after the change. Verify the original task ID and terminal outcome. Run read-only XML and deliberate missing-target tests through a fresh MCP session. A clean cache by itself cannot prove recovery.
+
 Until this command passes for the current candidate, runtime acceptance is `blocked`:
 
 ```text
