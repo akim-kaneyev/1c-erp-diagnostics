@@ -11,7 +11,7 @@ Use only after Gate 0 confirms actual installation, permissions and runtime avai
 
 The ecosystem marketplace exposes these independently maintained plugins:
 
-- `unica` — Unica `0.13.0`, source `IngvarConsulting/unica-marketplace`, immutable ref `885ca40dffd127dc29715f637d2ebdd7846b8b6e` (release tag `v0.13.0`).
+- `unica` — Unica `0.17.0`, source `IngvarConsulting/unica-marketplace`, immutable ref `6251bfc23234a50ea8580e969a1f8bc5a921de33` (release tag `v0.17.0`).
 - `1c-skills` — 1C Skills PowerShell, source `Nikolay-Shirokov/cc-1c-skills`, immutable generated ref `8cb7868145281d8e353831512cc1ffa72f1b5c89`.
 - `1c-skills-py` — 1C Skills Python, source `Nikolay-Shirokov/cc-1c-skills`, immutable generated ref `c1f79f5ac9f31c620b8508f75464f8c42c559ae4`.
 - `jev-browser-use` — Jev browser action planner `0.1.0`, source `wy-coliney/jev-browser-use`, immutable ref `cf7e76607d4ec70592b24becadd0296dcda8177a`.
@@ -22,7 +22,9 @@ They are offered from one marketplace but remain separate plugins with their own
 
 Use the [Windows update procedure](references/plugin-updates.md). Refresh the catalog separately from installed plugins, compare offered and installed versions, and install only changed versions. A running Windows MCP bootstrap can lock its installed version directory; do not repair that lock by granting broader filesystem permissions or stopping 1C processes. Keep the canonical plugin ID and immutable source pin.
 
-Unica 0.13.0 changes the public tool contract: discover current schemas such as `unica.view`, `unica.check`, `unica.apply` and `unica.run`, including their preview/revision receipts and deferred result delivery. The old operation-specific tools are not aliases. Do not assume an earlier session's schemas represent a freshly updated server. A bare `unica.run {}` reads the operation dictionary; it does not start a database operation. Start a fresh Codex task after an update.
+After updating Unica, open a fresh Codex task. Discover the actual MCP method names and argument schemas in that session. Distinguish a client lookup error, a daemon startup error and a structured refusal from a running server. Check `unica.run {}` for the operation dictionary only. Never supply an operation for a connectivity check. Use `unica.view` and `unica.check` with a permitted synthetic workspace for read-only validation. A missing target must return a controlled refusal. Review the current preview, revision and deferred-result contracts before considering `unica.apply` or execution.
+
+Unica 0.17.0 can finish recovery of a bound task with a failed or cancelled status. For `outcome_uncertain` preserve the task ID and reconcile actual effects before any retry. Never infer successful execution from successful startup. Avoid importing stale endpoint files across versions. Review [internal error reporting and rollback](references/plugin-updates.md) before first use.
 
 ## Typical roles
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.1 — 2026-12-13
+
+- Pin the optional Unica plugin to 0.17.0 for interrupted task recovery on startup.
+- Document schema discovery, recovery outcomes, opt-out of internal error reports and rollback. Keep the existing five plugin identities and permission boundaries.
+- Rebuild the viewer with the matching package version. Preserve the existing Bridge and 26-case diagnostic contract.
+
 ## 0.5.0 — 2026-11-15
 
 - prevent simultaneous workbench processes from overwriting one material directory; release workspace ownership on shutdown or process exit;

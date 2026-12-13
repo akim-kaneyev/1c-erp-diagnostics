@@ -8,8 +8,8 @@ ROOT = Path(__file__).resolve().parents[1]
 MARKETPLACE = ROOT / ".agents" / "plugins" / "marketplace.json"
 
 MARKETPLACE_ID = "one-c-erp-diagnostics-marketplace"
-PLUGIN_VERSION = "0.5.0"
-UNICA_COMMIT = "885ca40dffd127dc29715f637d2ebdd7846b8b6e"
+PLUGIN_VERSION = "0.5.1"
+UNICA_COMMIT = "6251bfc23234a50ea8580e969a1f8bc5a921de33"
 POWERSHELL_COMMIT = "8cb7868145281d8e353831512cc1ffa72f1b5c89"
 PYTHON_COMMIT = "c1f79f5ac9f31c620b8508f75464f8c42c559ae4"
 JEV_COMMIT = "cf7e76607d4ec70592b24becadd0296dcda8177a"
@@ -89,6 +89,21 @@ class EcosystemMarketplaceTests(unittest.TestCase):
             },
         )
 
+    def test_companion_recovery_and_update_contract(self) -> None:
+        companion = (
+            ROOT / "plugins" / "one-c-erp-diagnostics" / "skills"
+            / "one-c-erp-companion-plugins"
+        )
+        skill = (companion / "SKILL.md").read_text(encoding="utf-8")
+        update = (companion / "references" / "plugin-updates.md").read_text(encoding="utf-8")
+        self.assertIn(f"Version {PLUGIN_VERSION} pins Unica 0.17.0", update)
+        self.assertIn(self.plugins["unica"]["source"]["sha"], update)
+        self.assertIn("v0.17.0", skill)
+        self.assertIn("unica.run {}", skill)
+        self.assertIn("outcome_uncertain", skill)
+        self.assertIn("UNICA_ERROR_REPORTING=0", update)
+        self.assertIn("UNICA_ERROR_REPORTING=0", (ROOT / "PRIVACY.md").read_text(encoding="utf-8"))
+
     def test_every_plugin_requires_explicit_installation(self) -> None:
         for item in self.marketplace["plugins"]:
             policy = item["policy"]
@@ -127,8 +142,8 @@ class EcosystemMarketplaceTests(unittest.TestCase):
 
         self.assertIn(PLUGIN_VERSION, audit)
         self.assertIn(MARKETPLACE_ID, ecosystem)
-        self.assertIn("v0.13.0", ecosystem)
-        self.assertIn("v0.13.0", integrations)
+        self.assertIn("v0.17.0", ecosystem)
+        self.assertIn("v0.17.0", integrations)
         self.assertIn("third-party", terms.lower())
         self.assertIn("permissions", ecosystem.lower())
 

@@ -174,13 +174,13 @@
     },
     {
       "path": "plugins/one-c-erp-diagnostics/skills/one-c-erp-companion-plugins/SKILL.md",
-      "sha256": "75cc1049989800e0343abbcbff9b26542f83c93af5e94c9bd592a16c5707ac7e",
-      "size_bytes": 6122
+      "sha256": "617bc09d53e383f8c011a6381292f424f56d926eb5289913a61d8f86d83489f1",
+      "size_bytes": 6628
     },
     {
       "path": "plugins/one-c-erp-diagnostics/skills/one-c-erp-companion-plugins/references/plugin-updates.md",
-      "sha256": "83211724c5dd3843245cb762ed2b886845d8cf6bbf22b7d52f0ef45bb0f42b9c",
-      "size_bytes": 2962
+      "sha256": "7df0c4097fa12104226d83b0533f20cacea57cd578bf2e24e326b8c098f21ee1",
+      "size_bytes": 4136
     },
     {
       "path": "plugins/one-c-erp-diagnostics/skills/one-c-erp-compare-documents/SKILL.md",
@@ -368,8 +368,8 @@
       "size_bytes": 15944
     },
     {
-      "path": "plugins/one-c-erp-diagnostics/ui/dist/assets/index-ClgR3zKT.js",
-      "sha256": "1469bcb61ad6963c842074e411a1479cbea5b575c0ba844293ec997fcb31089b",
+      "path": "plugins/one-c-erp-diagnostics/ui/dist/assets/index-BMDnEjik.js",
+      "sha256": "b996536fdb18014a5c5ead83d498ec5eadc6b9e98b1211e2e8a7d2995df57376",
       "size_bytes": 594875
     },
     {
@@ -378,13 +378,13 @@
       "size_bytes": 5577
     },
     {
-      "path": "plugins/one-c-erp-diagnostics/ui/dist/assets/sheet-presentation-DB0GdmPE.js",
-      "sha256": "e4708bb59d55103a173a43dcb0e78132a0db635b722422381e9ef2e01372429f",
+      "path": "plugins/one-c-erp-diagnostics/ui/dist/assets/sheet-presentation-DM9kyHYA.js",
+      "sha256": "8ad63b968b0a9c4988ca10476ba65a5e0f88415162b65cb509667c3f330611dd",
       "size_bytes": 36315
     },
     {
       "path": "plugins/one-c-erp-diagnostics/ui/dist/build.json",
-      "sha256": "24611f4e1495e0c33a793d48ea631eb9d62db2e9195ec2f5e0058685ad1d6939",
+      "sha256": "a00797b4a4921cc5b1b1495ee73771dbaa8297ba72805a3777430aeecf3522c1",
       "size_bytes": 4224
     },
     {
@@ -394,7 +394,7 @@
     },
     {
       "path": "plugins/one-c-erp-diagnostics/ui/dist/index.html",
-      "sha256": "358e45132dc915903554dfc83573ac8a3684f2c10c267f6006aeca600ba9f410",
+      "sha256": "3ceaf3e6ff76d4f42ac6562bf77a1880930d67be1116cc01fb815c8a0c62831e",
       "size_bytes": 463
     },
     {
@@ -443,7 +443,7 @@
       "size_bytes": 4699
     }
   ],
-  "manifest_sha256": "5bca0d592c5b1ddbbf859d8a82a8bec0b40f016c1aeb04038d529dfc2b2dca69",
+  "manifest_sha256": "0471979de6ca8c1e75f45b810cc820a2cd3d08d7a994ead8c34a61dac001dacc",
   "schema_version": 1,
   "scope": "1C ERP Diagnostics runtime skill, playbook, checklist and state surfaces",
   "text_normalization": "CRLF and CR are normalized to LF for known text extensions"
