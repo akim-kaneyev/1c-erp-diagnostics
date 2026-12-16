@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "version": "0.5.1",
+  "version": "0.5.2",
   "framework": "React/Vite",
   "sdk_version": "0.1.0-beta.1",
   "dependencies": [
@@ -42,7 +42,7 @@
     },
     {
       "path": "web/package.json",
-      "sha256": "04be19a81af670363337ee7c65e1a75312ee4363081a42a910911c9821fe7c26"
+      "sha256": "6b13dc58dcf51a4159b932bedd487592cbdfd25c07607f093453165f10ff16a3"
     },
     {
       "path": "web/pnpm-lock.yaml",
@@ -94,7 +94,7 @@
     },
     {
       "path": "web/src/test/Workbench.test.tsx",
-      "sha256": "e7809cd23494b46f8c86a51a9110712377de176b3b2c4ec7651ea95ed5fbb763"
+      "sha256": "de2ad8f486ea129d5c7a85422aed96c698162ff7a6da1deaaacf6f91528341af"
     },
     {
       "path": "web/src/workbench_api.ts",
@@ -123,16 +123,16 @@
       "sha256": "14fd4716cc79d60cca9f481d8afcf581db560fba46161386f8525efca8e04c95"
     },
     {
-      "path": "assets/index-BMDnEjik.js",
-      "sha256": "b996536fdb18014a5c5ead83d498ec5eadc6b9e98b1211e2e8a7d2995df57376"
+      "path": "assets/index-OAHvVVPV.js",
+      "sha256": "73527985af162ee6bb5f31df8be5898d775be56acb30ae608b9f2269c4b07ad7"
     },
     {
       "path": "assets/logo-BWUTSQcX.png",
       "sha256": "0dabb9f8ff7f73a8785d57fa2aaf0ab4bd5906ced60b9cd7cf22a073129f1d27"
     },
     {
-      "path": "assets/sheet-presentation-DM9kyHYA.js",
-      "sha256": "8ad63b968b0a9c4988ca10476ba65a5e0f88415162b65cb509667c3f330611dd"
+      "path": "assets/sheet-presentation-BeZ33ukX.js",
+      "sha256": "f03c05d583da584bb7f995ea6837a4da7fe62b162cc80c61f78fa8e8ccd4cbf0"
     },
     {
       "path": "example.json",
@@ -140,7 +140,7 @@
     },
     {
       "path": "index.html",
-      "sha256": "3ceaf3e6ff76d4f42ac6562bf77a1880930d67be1116cc01fb815c8a0c62831e"
+      "sha256": "9b1facef5c6800ec5df34e8b9b4ec53f763380fd219db73c57e074b4ef825e86"
     }
   ]
 }

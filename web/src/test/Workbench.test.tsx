@@ -9,7 +9,7 @@ let approved = false
 const agent = createAgent({ allow: step => !step.confirm || approved })
 const requests: { path: string; body: Record<string, unknown> }[] = []
 const profile = { id: 'TEST', label: 'Учебная база', base_url: 'http://127.0.0.1:9091/demo/hs/velis-readonly', expected_metadata_name: 'Synthetic', test_contour: true, contour_note: 'Изолированный пример' }
-const initial = { version: '0.5.1', csrf: 'synthetic-csrf', profiles: [profile], cases: [{ id: 'CASE-DEMO', title: 'Учебный разбор', evidence_count: 3 }], scenarios: [{ id: 'compare', example: { key_fields: ['id'], value_fields: ['amount'], left: [{ id: 'A', amount: '1' }], right: [{ id: 'A', amount: '2' }] } }] }
+const initial = { version: '0.5.2', csrf: 'synthetic-csrf', profiles: [profile], cases: [{ id: 'CASE-DEMO', title: 'Учебный разбор', evidence_count: 3 }], scenarios: [{ id: 'compare', example: { key_fields: ['id'], value_fields: ['amount'], left: [{ id: 'A', amount: '1' }], right: [{ id: 'A', amount: '2' }] } }] }
 const controls = () => userEvent.setup({ pointerEventsCheck: 0 })
 async function action(ref: string, action: string, ...args: unknown[]) {
   let result

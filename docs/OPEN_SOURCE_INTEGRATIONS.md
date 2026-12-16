@@ -57,21 +57,21 @@ Risk and proof boundary: reading an identified report is `R0`; a sanitized loopb
 
 Canonical marketplace source: `https://github.com/IngvarConsulting/unica-marketplace.git`
 
-Reviewed release tag: `v0.17.0`.
+Reviewed release tag: `v0.18.0`.
 
-Immutable marketplace ref: `6251bfc23234a50ea8580e969a1f8bc5a921de33`.
+Immutable marketplace ref: `a291fb717619ab860c5605d7c5eec5ffe5c634f5`.
 
 Plugin path: `plugins/unica`.
 
-Manifest version: `0.17.0`.
+Manifest version: `0.18.0`.
 
 License: LGPL-3.0-or-later.
 
 Use: optional 1C developer workflows, metadata/BSL investigation and controlled build/test operations. Unica remains an independently installed plugin; this project does not copy or relicense it.
 
-The [0.17.0 runtime](https://github.com/IngvarConsulting/unica/releases/tag/v0.17.0) is built from `b5c5547f64f4e794ab640e5291a0147d61a0c335`. The marketplace checkout has its own commit above. [Upstream fix 1377](https://github.com/IngvarConsulting/unica/pull/1377) handles a crash after a task was bound but before the handoff receipt closed. A recovered failure with uncertain outcome requires investigation before any retry.
+The [0.18.0 runtime](https://github.com/IngvarConsulting/unica/releases/tag/v0.18.0) is built from `be83f80a658ae7bcb0e203832103d4fb50a48a5f`. The marketplace checkout has its own commit above. [Upstream fix 1377](https://github.com/IngvarConsulting/unica/pull/1377) handles a crash after a task was bound but before the handoff receipt closed. A recovered failure with uncertain outcome requires investigation before any retry.
 
-The plugin still declares Interactive, Read and Write. It uses its own Git bootstrap, a versioned runtime cache, BSL analyzer 0.4.7 and v8-runner 0.19.2. Review [error reporting](../PRIVACY.md) and [upgrade checks](PLUGIN_UPDATES.md). Use only the schemas advertised by the current host. Fall back to read-only source review when MCP is unavailable. Build, publication and database actions still require separate scope and authorization.
+The plugin still declares Interactive, Read and Write. It uses its own Git bootstrap, a versioned runtime cache, BSL analyzer 0.4.8 and v8-runner 0.19.14. The new `unica.dependencies.install` method can download components. Check the requested component, destination and approval before use. Review [error reporting](../PRIVACY.md) and [upgrade checks](PLUGIN_UPDATES.md). Use only the schemas advertised by the current host. Fall back to read-only source review when MCP is unavailable. Build, publication and database actions still require separate scope and authorization.
 
 ## 1C Skills
 

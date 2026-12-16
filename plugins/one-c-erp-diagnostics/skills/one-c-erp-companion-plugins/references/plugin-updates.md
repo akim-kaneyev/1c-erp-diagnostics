@@ -1,10 +1,10 @@
 # Updating the two installed plugins on Windows
 
-The primary plugin and Unica remain independently installed under the stable `one-c-erp-diagnostics-marketplace` identity. Version 0.5.1 pins Unica 0.17.0 to the official marketplace commit `6251bfc23234a50ea8580e969a1f8bc5a921de33`.
+The primary plugin and Unica remain independently installed under the stable `one-c-erp-diagnostics-marketplace` identity. Version 0.5.2 pins Unica 0.18.0 to the official marketplace commit `a291fb717619ab860c5605d7c5eec5ffe5c634f5`.
 
-## Before starting Unica 0.17.0
+## Before starting Unica 0.18.0
 
-Review the [vendor update notes](https://github.com/IngvarConsulting/unica-marketplace/blob/v0.17.0/plugins/unica/README.md). Check for the retired `providers.kb-1ci` section, `search_git_grep_timeout_seconds` and the rename from `search_rlm_timeout_seconds` to `search_semantic_timeout_seconds`. Keep existing settings until their actual use is established. The vendor enables internal error reports by default. Set `UNICA_ERROR_REPORTING=0` in the host environment before starting a new host and daemon where required. A shared daemon keeps its original environment.
+Review the [vendor update notes](https://github.com/IngvarConsulting/unica-marketplace/blob/v0.18.0/plugins/unica/README.md). Check for the retired `providers.kb-1ci` section, `search_git_grep_timeout_seconds` and the rename from `search_rlm_timeout_seconds` to `search_semantic_timeout_seconds`. Keep existing settings until their actual use is established. The vendor enables internal error reports by default. Set `UNICA_ERROR_REPORTING=0` in the host environment before starting a new host and daemon where required. A shared daemon keeps its original environment.
 
 ## Why access can fail
 
@@ -12,14 +12,23 @@ Windows may refuse a backup/rename of an installed version directory while that 
 
 ## Update without replacing unchanged running files
 
-Run from a normal project or user directory outside the plugin cache:
+From outside the plugin cache, compare the configured Git source, branch, catalog revision, Unica commit and path, installed manifests and hashes with the reviewed release. Check both saved enabled flags. For a Git catalog following `main`, read the upstream revision before any upgrade.
 
 ```powershell
-codex.exe -c plugins={} plugin marketplace upgrade one-c-erp-diagnostics-marketplace --json
+git ls-remote --exit-code https://github.com/akim-kaneyev/1c-erp-diagnostics.git refs/heads/main
 codex.exe plugin list --marketplace one-c-erp-diagnostics-marketplace --available --json
 ```
 
-The first command uses a supported configuration override for that invocation only: its empty plugin map lets the Git catalog refresh without automatically refreshing configured installed plugins. It does not disable plugins in the saved configuration. Verify both saved enabled flags afterwards. Inspect the offered and installed versions in the second command before installing anything.
+If the revision and files match, skip the refresh and reinstall. When they differ, review the new pin, compare the permission surface and check whether the version directory is in use. A Windows sharing violation (32) means a handle is busy. An access error (5) alone does not establish a lock. Let affected sessions finish normally before replacing their files.
+
+For a reviewed catalog change, use the scoped upgrade and inspect the resulting plugin list.
+
+```powershell
+codex.exe plugin marketplace upgrade one-c-erp-diagnostics-marketplace --json
+codex.exe plugin list --marketplace one-c-erp-diagnostics-marketplace --available --json
+```
+
+The CLI can also refresh installed packages, even with an empty plugin-map override. If an upgrade reports a failure, check which revision, pins and files actually changed. Never assume a partial refresh succeeded. Verify saved flags and check for a concurrent replacement.
 
 For each changed version, install that exact plugin through the supported CLI:
 
@@ -38,6 +47,6 @@ Use a private isolated copy or a synthetic interrupted task. Keep the current da
 
 ## Acceptance scope and rollback
 
-The primary app and diagnostic plugin both report 0.5.1. The viewer is rebuilt with the matching version and retains its behavior. UI acceptance and 1C runtime acceptance remain separate. This update leaves the live Bridge and its local commands untouched.
+The primary app and diagnostic plugin both report 0.5.2. The viewer is rebuilt with the matching version and retains its behavior. UI acceptance and 1C runtime acceptance remain separate. This update leaves the live Bridge and its local commands untouched.
 
-Rollback restores Diagnostics 0.5.0 and Unica 0.13.0 from the previously reviewed marketplace revision through the same supported install flow and starts a fresh task. Do not modify the user's database, credentials, licenses or companion configuration to make an update pass.
+Rollback restores Diagnostics 0.5.1 and Unica 0.17.0 from marketplace commit `ece3caa244cd4c1309271af54d57420983a3692b` through the same supported install flow and starts a fresh task. Do not modify the user's database, credentials, licenses or companion configuration to make an update pass.

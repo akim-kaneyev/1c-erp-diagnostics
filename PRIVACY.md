@@ -2,11 +2,11 @@
 
 ## Scope
 
-`1C ERP Diagnostics` v0.5.1 is a skills-first plugin and marketplace package. The project does not operate a developer-owned MCP server, API endpoint, analytics backend, user database, telemetry service or custom OAuth service.
+`1C ERP Diagnostics` v0.5.2 is a skills-first plugin and marketplace package. The project does not operate a developer-owned MCP server, API endpoint, analytics backend, user database, telemetry service or custom OAuth service.
 
 The marketplace also references independently maintained companion plugins such as Unica, 1C Skills and Jev. Those companions are not operated, copied or controlled by this project and retain their own privacy policies, permissions and data-handling behavior.
 
-Unica 0.17.0 enables [internal error reports](https://github.com/IngvarConsulting/unica-marketplace/blob/v0.17.0/plugins/unica/README.md#internal-error-reports) by default. According to the vendor, classified internal failures may send platform, version, failure category and sanitized stack frames to `glitch.ingvar.pro`. The receiving service also sees the source IP. Set `UNICA_ERROR_REPORTING=0` in the launching environment before starting the host and a fresh daemon to disable this reporting. Diagnostics does not control a running companion process.
+Unica 0.18.0 enables [internal error reports](https://github.com/IngvarConsulting/unica-marketplace/blob/v0.18.0/plugins/unica/README.md#internal-error-reports) by default. According to the vendor, classified internal failures may send platform, version, failure category and sanitized stack frames to `glitch.ingvar.pro`. The receiving service also sees the source IP. Set `UNICA_ERROR_REPORTING=0` in the launching environment before starting the host and a fresh daemon to disable this reporting. Diagnostics does not control a running companion process.
 
 ## Data handling
 
