@@ -11,7 +11,7 @@ Use only after Gate 0 confirms actual installation, permissions and runtime avai
 
 The ecosystem marketplace exposes these independently maintained plugins:
 
-- `unica` — Unica `0.17.0`, source `IngvarConsulting/unica-marketplace`, immutable ref `6251bfc23234a50ea8580e969a1f8bc5a921de33` (release tag `v0.17.0`).
+- `unica` — Unica `0.18.0`, source `IngvarConsulting/unica-marketplace`, immutable ref `a291fb717619ab860c5605d7c5eec5ffe5c634f5` (release tag `v0.18.0`).
 - `1c-skills` — 1C Skills PowerShell, source `Nikolay-Shirokov/cc-1c-skills`, immutable generated ref `8cb7868145281d8e353831512cc1ffa72f1b5c89`.
 - `1c-skills-py` — 1C Skills Python, source `Nikolay-Shirokov/cc-1c-skills`, immutable generated ref `c1f79f5ac9f31c620b8508f75464f8c42c559ae4`.
 - `jev-browser-use` — Jev browser action planner `0.1.0`, source `wy-coliney/jev-browser-use`, immutable ref `cf7e76607d4ec70592b24becadd0296dcda8177a`.
@@ -24,7 +24,9 @@ Use the [Windows update procedure](references/plugin-updates.md). Refresh the ca
 
 After updating Unica, open a fresh Codex task. Discover the actual MCP method names and argument schemas in that session. Distinguish a client lookup error, a daemon startup error and a structured refusal from a running server. Check `unica.run {}` for the operation dictionary only. Never supply an operation for a connectivity check. Use `unica.view` and `unica.check` with a permitted synthetic workspace for read-only validation. A missing target must return a controlled refusal. Review the current preview, revision and deferred-result contracts before considering `unica.apply` or execution.
 
-Unica 0.17.0 can finish recovery of a bound task with a failed or cancelled status. For `outcome_uncertain` preserve the task ID and reconcile actual effects before any retry. Never infer successful execution from successful startup. Avoid importing stale endpoint files across versions. Review [internal error reporting and rollback](references/plugin-updates.md) before first use.
+The 0.18.0 contract exposes `unica.dependencies.install` separately. It downloads components selected by name. Never call it for discovery. Check the component, destination, risk and authorization before installation. The runtime dictionary also includes `extension.check`, `test.yaxunit`, `fetch`, `fetch.drop` and `fetch.accept`. Discover their current arguments and effects before use. If a confirmation form fails, leave the action stopped. Review any completed steps before considering a retry.
+
+Unica 0.18.0 can finish recovery of a bound task with a failed or cancelled status. For `outcome_uncertain` preserve the task ID and reconcile actual effects before any retry. Never infer successful execution from successful startup. Avoid importing stale endpoint files across versions. Review [internal error reporting and rollback](references/plugin-updates.md) before first use.
 
 ## Typical roles
 

@@ -13,7 +13,7 @@ MARKETPLACE = ROOT / ".agents" / "plugins" / "marketplace.json"
 MANIFEST = ROOT / "plugins" / "one-c-erp-diagnostics" / ".codex-plugin" / "plugin.json"
 
 MARKETPLACE_ID = "one-c-erp-diagnostics-marketplace"
-EXPECTED_VERSION = "0.5.1"
+EXPECTED_VERSION = "0.5.2"
 EXPECTED_ORDER = [
     "one-c-erp-diagnostics",
     "unica",
@@ -27,7 +27,7 @@ EXPECTED_SOURCES = {
         "source": "git-subdir",
         "url": "https://github.com/IngvarConsulting/unica-marketplace.git",
         "path": "plugins/unica",
-        "sha": "6251bfc23234a50ea8580e969a1f8bc5a921de33",
+        "sha": "a291fb717619ab860c5605d7c5eec5ffe5c634f5",
     },
     "1c-skills": {
         "source": "url",

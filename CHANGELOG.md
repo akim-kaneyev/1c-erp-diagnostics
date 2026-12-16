@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.2 — 2026-12-16
+
+- Pin the optional Unica plugin to 0.18.0. Document the separate dependency installer, five additional runtime operations and the confirmation fallback.
+- Check the Windows catalog revision and installed files before attempting a refresh. Preserve running sessions when the installed packages are current.
+- Rebuild Velis with the matching version. The Bridge, diagnostic scenarios and other marketplace pins remain unchanged.
+
 ## 0.5.1 — 2026-12-13
 
 - Pin the optional Unica plugin to 0.17.0 for interrupted task recovery on startup.

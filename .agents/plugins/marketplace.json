@@ -22,7 +22,7 @@
         "source": "git-subdir",
         "url": "https://github.com/IngvarConsulting/unica-marketplace.git",
         "path": "plugins/unica",
-        "sha": "6251bfc23234a50ea8580e969a1f8bc5a921de33"
+        "sha": "a291fb717619ab860c5605d7c5eec5ffe5c634f5"
       },
       "policy": {
         "installation": "AVAILABLE",

@@ -35,6 +35,8 @@ Version 0.5.0 adds the opt-in authenticated workbench and first-party read-only 
 
 Version 0.5.1 updates the independent Unica pin and the packaged companion guidance. Validate the rebuilt viewer, the full 26-case suite for the exact primary package, and the companion separately. For Unica compare the startup result on isolated, equivalent task records before and after the change. Verify the original task ID and terminal outcome. Run read-only XML and deliberate missing-target tests through a fresh MCP session. A clean cache by itself cannot prove recovery.
 
+Version 0.5.2 retains the full 26-case requirement and the separate viewer and recovery checks. For Unica 0.18.0, compare the live tool schemas and the operation dictionary with 0.17.0 in isolated sessions. Inspect `unica.dependencies.install` by schema only. Use the same offline XML and missing-target checks before and after the change. Verify the installed files and repeat in a fresh host.
+
 Until this command passes for the current candidate, runtime acceptance is `blocked`:
 
 ```text

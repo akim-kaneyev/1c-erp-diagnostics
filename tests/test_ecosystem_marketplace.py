@@ -8,8 +8,8 @@ ROOT = Path(__file__).resolve().parents[1]
 MARKETPLACE = ROOT / ".agents" / "plugins" / "marketplace.json"
 
 MARKETPLACE_ID = "one-c-erp-diagnostics-marketplace"
-PLUGIN_VERSION = "0.5.1"
-UNICA_COMMIT = "6251bfc23234a50ea8580e969a1f8bc5a921de33"
+PLUGIN_VERSION = "0.5.2"
+UNICA_COMMIT = "a291fb717619ab860c5605d7c5eec5ffe5c634f5"
 POWERSHELL_COMMIT = "8cb7868145281d8e353831512cc1ffa72f1b5c89"
 PYTHON_COMMIT = "c1f79f5ac9f31c620b8508f75464f8c42c559ae4"
 JEV_COMMIT = "cf7e76607d4ec70592b24becadd0296dcda8177a"
@@ -96,13 +96,25 @@ class EcosystemMarketplaceTests(unittest.TestCase):
         )
         skill = (companion / "SKILL.md").read_text(encoding="utf-8")
         update = (companion / "references" / "plugin-updates.md").read_text(encoding="utf-8")
-        self.assertIn(f"Version {PLUGIN_VERSION} pins Unica 0.17.0", update)
+        self.assertIn(f"Version {PLUGIN_VERSION} pins Unica 0.18.0", update)
         self.assertIn(self.plugins["unica"]["source"]["sha"], update)
-        self.assertIn("v0.17.0", skill)
+        self.assertIn("v0.18.0", skill)
         self.assertIn("unica.run {}", skill)
         self.assertIn("outcome_uncertain", skill)
         self.assertIn("UNICA_ERROR_REPORTING=0", update)
         self.assertIn("UNICA_ERROR_REPORTING=0", (ROOT / "PRIVACY.md").read_text(encoding="utf-8"))
+
+    def test_companion_distinguishes_discovery_from_execution(self) -> None:
+        companion = ROOT / "plugins/one-c-erp-diagnostics/skills/one-c-erp-companion-plugins"
+        skill = (companion / "SKILL.md").read_text(encoding="utf-8")
+        update = (companion / "references/plugin-updates.md").read_text(encoding="utf-8")
+        self.assertIn("unica.dependencies.install", skill)
+        self.assertIn("Never call it for discovery", skill)
+        for op in ("extension.check", "test.yaxunit", "fetch", "fetch.drop", "fetch.accept"):
+            self.assertIn(f"`{op}`", skill)
+        self.assertLess(update.index("git ls-remote"), update.index("plugin marketplace upgrade"))
+        self.assertIn("skip the refresh and reinstall", update)
+        self.assertIn("Diagnostics 0.5.1 and Unica 0.17.0", update)
 
     def test_every_plugin_requires_explicit_installation(self) -> None:
         for item in self.marketplace["plugins"]:
@@ -142,8 +154,8 @@ class EcosystemMarketplaceTests(unittest.TestCase):
 
         self.assertIn(PLUGIN_VERSION, audit)
         self.assertIn(MARKETPLACE_ID, ecosystem)
-        self.assertIn("v0.17.0", ecosystem)
-        self.assertIn("v0.17.0", integrations)
+        self.assertIn("v0.18.0", ecosystem)
+        self.assertIn("v0.18.0", integrations)
         self.assertIn("third-party", terms.lower())
         self.assertIn("permissions", ecosystem.lower())
 
