@@ -135,6 +135,10 @@ A bounded evidence-sufficiency or provenance assessment may be completed even wh
 
 ## Gate 2 — Evidence intake
 
+For screen or voice observations, including Skydive, apply `one-c-erp-evidence-intake`. Treat a user's description as a lead. Never infer live access, permission, independent evidence or a complete population from a screenshot or transcript. Keep synthetic capability snapshots exact.
+
+For file-producing work apply `one-c-erp-case-state` before staging. Keep one current STATE.json and an append-only history of distinct changes. Use its checkpoint script for valid private case state. Reuse verified unchanged material by reference and save only changed outputs. Never clone the project or include prior archives in a new working ZIP by default. Preserve distinct source IDs, run receipts, previous editions, original evidence and any separately required independent backup. Deliver a full copy when requested. A changed input still requires a freshness check.
+
 Inventory all files, screenshots, reports, movements, register records, postings, code and official sources. State what each proves and cannot prove. Preserve identifiers and hashes when possible.
 
 Every supplied source/attachment receives an Evidence ID and disposition: `examined`, `unreadable`, `duplicate`, `irrelevant_with_reason` or `blocked`. Gate 2 cannot pass while supplied evidence is unaccounted for. Keep supplied-but-unexamined evidence separate from expected-but-missing evidence.

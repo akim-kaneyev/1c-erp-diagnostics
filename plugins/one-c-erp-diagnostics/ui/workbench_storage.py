@@ -147,9 +147,20 @@ class Store:
         with self.lock:
             self.case(case_id)
             path = self.path("cases", identifier(case_id), "notes.json")
-            if value is not None:
-                self.write(path, {"notes": text(value, 10000, empty=True), "updated_at": now()})
-            return json.loads(path.read_text(encoding="utf-8"))
+            current = self._read_notes(case_id)
+            if value is None:
+                return current
+            cleaned = text(value, 10000, empty=True)
+            if current["notes"] == cleaned:
+                return current
+            result = {"notes": cleaned, "updated_at": now()}
+            self.write(path, result)
+            return result
+
+    def _read_notes(self, case_id):
+        path = self.path("cases", identifier(case_id), "notes.json")
+        require(path.stat().st_size <= MAX_BYTES, "material_too_large")
+        return json.loads(path.read_text(encoding="utf-8"))
 
     def add_artifact(self, case_id, title, content, *, source, limitations, parents=(), capture_id=None,
                      evidence_id=None, raw_bytes=None):
@@ -183,23 +194,33 @@ class Store:
             case = self.case(case_id)
             selected = [item for item in case["state"]["evidence"] if item["id"] == evidence_id]
             require(len(selected) == 1, "evidence_not_found")
-            path = self.path("cases", identifier(case_id), identifier(evidence_id) + ".json")
-            data = path.read_bytes()
-            require(hashlib.sha256(data).hexdigest() == selected[0]["artifact_hash"], "artifact_hash_mismatch")
-            return json.loads(data)
+            return json.loads(self._verified_bytes(case_id, selected[0]))
+
+    def _verified_bytes(self, case_id, record):
+        path = self.path("cases", identifier(case_id), identifier(record["id"]) + ".json")
+        with path.open("rb") as stream:
+            data = stream.read(MAX_BYTES + 1)
+        require(len(data) <= MAX_BYTES, "material_too_large")
+        require(hashlib.sha256(data).hexdigest() == record["artifact_hash"], "artifact_hash_mismatch")
+        return data
 
     def report(self, case_id):
         with self.lock:
-            case, notes = self.case(case_id), self.notes(case_id)
-            lines = ["# " + case["annotations"]["title"], "", "Цель: " + case["annotations"]["goal"],
-                     "", "Статус: материалы собраны; учётная причина не установлена.", "", "## Источники", ""]
-            for item in case["state"]["evidence"]:
-                self.artifact(case_id, item["id"])
-                label = case["annotations"]["records"][item["id"]]["title"]
-                lines += ["- " + item["id"] + ": " + label, "  SHA-256: " + item["artifact_hash"]]
-                lines.extend("  Ограничение: " + x for x in item["limitations"])
-            lines += ["", "## Заметки", "", notes["notes"] or "Не добавлены.", "", "## Следующий шаг", "", "Независимо сверить полноту данных, аналитику и причинную цепочку. Gate 0–10 автоматически не закрывались."]
-            return "\n".join(lines) + "\n"
+            case = self.case(case_id)
+            for record in case["state"]["evidence"]:
+                json.loads(self._verified_bytes(case_id, record))
+            return self._render_report(case, self._read_notes(case_id))
+
+    @staticmethod
+    def _render_report(case, notes):
+        lines = ["# " + case["annotations"]["title"], "", "Цель: " + case["annotations"]["goal"],
+                 "", "Статус: материалы собраны; учётная причина не установлена.", "", "## Источники", ""]
+        for item in case["state"]["evidence"]:
+            label = case["annotations"]["records"][item["id"]]["title"]
+            lines += ["- " + item["id"] + ": " + label, "  SHA-256: " + item["artifact_hash"]]
+            lines.extend("  Ограничение: " + x for x in item["limitations"])
+        lines += ["", "## Заметки", "", notes["notes"] or "Не добавлены.", "", "## Следующий шаг", "", "Независимо сверить полноту данных, аналитику и причинную цепочку. Gate 0–10 автоматически не закрывались."]
+        return "\n".join(lines) + "\n"
 
 
 def valid_case_id(value):

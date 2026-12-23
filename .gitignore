@@ -38,3 +38,8 @@ venv/
 Thumbs.db
 .vscode/
 .idea/
+
+# Private local histories
+.state-history.sqlite3*
+STATE.restored-*.json
+.revision-history/

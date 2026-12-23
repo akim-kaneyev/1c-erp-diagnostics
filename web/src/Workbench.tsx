@@ -17,6 +17,18 @@ import type { Bootstrap, Capture, Metadata, Profile, Scenario } from './workbenc
 
 const scenarioNames: Record<Scenario, string> = { compare: 'Сравнение строк', 'negative-stock': 'Отрицательные остатки', allocation: 'Распределение расходов' }
 const kinds = [{ value: 'document', label: 'Документы', section: 'documents' }, { value: 'catalog', label: 'Справочники', section: 'catalogs' }, { value: 'enum', label: 'Перечисления', section: 'enums' }]
+const noteLimit = 10000
+const observationTitle = 'Наблюдение с экрана 1С'
+const observation = [
+  observationTitle,
+  'Форма или отчёт, вариант — ',
+  'Контур и релиз — ',
+  'Период, организация и отборы — ',
+  'Что видно — ',
+  'Что ожидалось — ',
+  'С чем сверить и по какому ключу — ',
+  'Что осталось неизвестным — ',
+].join('\n')
 const newCaseId = () => 'CASE-' + new Date().toISOString().slice(0, 10).replaceAll('-', '') + '-' + crypto.randomUUID().slice(0, 8)
 
 function Choice({ label, value, items, disabled, change }: { label: string; value: string; items: { value: string; label: string }[]; disabled?: boolean; change: (value: string) => void }) {
@@ -38,9 +50,15 @@ export function Workbench({ active, onViewer, onBack }: { active: boolean; onVie
   const [testContour, setTestContour] = useState(false)
   const [username, setUsername] = useState(''), [password, setPassword] = useState('')
   const [sessionId, setSessionId] = useState(''), [serverReadOnly, setServerReadOnly] = useState(false)
+  const [creating, setCreating] = useState(false)
   const [caseId, setCaseId] = useState(''), [newId, setNewId] = useState(newCaseId)
   const [title, setTitle] = useState(''), [goal, setGoal] = useState('')
   const [current, setCurrent] = useState<Bundle | null>(null), [notes, setNotes] = useState('')
+  const [savedNotes, setSavedNotes] = useState('')
+  const drafts = useRef(new Map<string, string>())
+  const notesField = useRef<HTMLTextAreaElement>(null)
+  const dirty = notes !== savedNotes
+  const withObservation = notes ? notes + '\n\n' + observation : observation
   const [metadata, setMetadata] = useState<Metadata>({}), [kind, setKind] = useState('document')
   const [objectName, setObjectName] = useState(''), [search, setSearch] = useState('')
   const [leftId, setLeftId] = useState(''), [rightId, setRightId] = useState('')
@@ -69,12 +87,32 @@ export function Workbench({ active, onViewer, onBack }: { active: boolean; onVie
     finally { operation.current = false; setBusy(false) }
   }
   async function refresh() { setData(await bootstrap()) }
+  function selectCase(id: string, bundle: Bundle, saved: string) {
+    const next = parseCase(JSON.stringify(bundle))
+    if (next.state.case_id !== id) throw new Error('Получены материалы другого разбора. Выбор сохранён.')
+    if (dirty) drafts.current.set(caseId, notes)
+    else drafts.current.delete(caseId)
+    setCaseId(id); setCurrent(next); setSavedNotes(saved); setNotes(drafts.current.get(id) ?? saved)
+    setInput(null); setInputName(''); setSynthetic(false); setResult(null)
+    setLeftId(''); setRightId('')
+  }
+  function appendObservation() {
+    if (busy || !current || withObservation.length > noteLimit) return
+    setNotice('Шаблон добавлен в черновик. Укажите только обезличенные данные.')
+    setNotes(withObservation)
+    const field = notesField.current
+    if (field) {
+      field.focus()
+      const start = withObservation.indexOf('— ', notes.length) + 2
+      requestAnimationFrame(() => field.setSelectionRange(start, start))
+    }
+  }
   async function openCase(id: string) {
     if (!data) return
     const ticket = ++caseTicket.current
     const value = await api<{ bundle: Bundle; notes: { notes: string } }>(data.csrf, '/api/case', { case_id: id })
     if (ticket !== caseTicket.current) return
-    setCurrent(parseCase(JSON.stringify(value.bundle))); setNotes(value.notes.notes); setCaseId(id)
+    selectCase(id, value.bundle, value.notes.notes)
   }
   async function disconnect() {
     if (data && sessionId) await api(data.csrf, '/api/disconnect', { session_id: sessionId })
@@ -107,7 +145,7 @@ export function Workbench({ active, onViewer, onBack }: { active: boolean; onVie
   async function createCase() {
     if (!data) return
     const bundle = await api<Bundle>(data.csrf, '/api/case/create', { case_id: newId, title, goal })
-    setCurrent(parseCase(JSON.stringify(bundle))); setCaseId(newId); setNotes(''); setNewId(newCaseId()); await refresh()
+    selectCase(newId, bundle, ''); setNewId(newCaseId()); setTitle(''); setGoal(''); setCreating(false); await refresh()
     setNotice('Разбор создан. Этапы диагностики ожидают проверки.')
   }
   async function loadInput(file: File) {
@@ -121,7 +159,7 @@ export function Workbench({ active, onViewer, onBack }: { active: boolean; onVie
     if (!data || !current || input === null) throw new Error('Выберите разбор и файл строк для проверки.')
     const value = await api<Capture>(data.csrf, '/api/scenario', { case_id: caseId, scenario, input, synthetic })
     setCurrent(parseCase(JSON.stringify(value.case))); setResult(value.result || null); await refresh()
-    setNotice('Результат сохранён с ссылкой на исходные строки. Это проверка данных, не установление причины инцидента.')
+    setNotice('Проверка сохранена со ссылкой на исходные строки. Причину инцидента нужно подтвердить отдельно.')
   }
   const ready = !!sessionId && !!current && !busy
 
@@ -160,14 +198,35 @@ export function Workbench({ active, onViewer, onBack }: { active: boolean; onVie
             </section>
             <section className="workbench-card"><span className="eyebrow">02 / Разбор</span><h2>Материалы и заметки</h2>
               <Choice label="Сохранённый разбор" value={caseId} items={data.cases.map(item => ({ value: item.id, label: `${item.title} · ${item.id}` }))} disabled={busy} change={id => { void perform(() => openCase(id)) }} />
-              <Collapsible aria-label="Создание разбора"><CollapsibleTrigger className="record-link">Создать новый разбор</CollapsibleTrigger><CollapsiblePanel><form onSubmit={event => { event.preventDefault(); void perform(createCase) }}>
+              <Collapsible aria-label="Создание разбора" open={creating} onOpenChange={setCreating}><CollapsibleTrigger className="record-link">Создать новый разбор</CollapsibleTrigger><CollapsiblePanel><form onSubmit={event => { event.preventDefault(); void perform(createCase) }}>
                 <Entry label="Идентификатор разбора" value={newId} change={setNewId} required maximum={80} /><Entry label="Название разбора" value={title} change={setTitle} required maximum={200} />
                 <Field><FieldLabel>Цель разбора</FieldLabel><Textarea value={goal} required maxLength={1000} onValueChange={(value, details) => { if (value.length > 1000) { details.cancel(); return }; setGoal(value) }} /></Field>
                 <Button className="button primary" type="submit" disabled={busy}>Создать разбор</Button>
               </form></CollapsiblePanel></Collapsible>
               {current && <><p><strong>{current.annotations?.title}</strong><br />{current.state.evidence.length} источников · этапы диагностики не закрывались автоматически</p>
-                <Field><FieldLabel>Заметки к разбору</FieldLabel><Textarea value={notes} maxLength={10000} onValueChange={(value, details) => { if (value.length > 10000) { details.cancel(); return }; setNotes(value) }} /></Field>
-                <div className="workbench-actions"><Button className="button secondary" disabled={busy} onClick={() => { void perform(async () => { await api(data.csrf, '/api/notes', { case_id: caseId, notes }); setNotice('Заметки сохранены отдельно от источников.') }) }}>Сохранить заметки</Button><Button className="button secondary" disabled={busy} onClick={() => onViewer(current)}>Открыть материалы разбора</Button></div>
+                <Field>
+                  <FieldLabel>Заметки к разбору</FieldLabel>
+                  <Textarea ref={notesField} value={notes} rows={notes.includes(observationTitle) ? 11 : 4}
+                    disabled={busy} maxLength={noteLimit} onValueChange={(value, details) => {
+                      if (value.length > noteLimit) { details.cancel(); return }
+                      setNotes(value)
+                    }} />
+                </Field>
+                <div className="workbench-actions note-actions">
+                  <Button className="record-link" disabled={busy || withObservation.length > noteLimit || notes.includes(observation.trimEnd())} onClick={appendObservation}>Добавить шаблон наблюдения 1С</Button>
+                  {dirty && <Button className="record-link" disabled={busy} onClick={() => { setNotes(savedNotes); notesField.current?.focus() }}>Отменить правки</Button>}
+                </div>
+                {withObservation.length > noteLimit && <p>Для шаблона не хватает места. Сократите заметку.</p>}
+                {dirty && <p className="coverage-note">Черновик доступен до закрытия страницы. В отчёт и архив попадут только сохранённые заметки.</p>}
+                <div className="workbench-actions">
+                  <Button className="button secondary" disabled={busy} onClick={() => { void perform(async () => {
+                    await api(data.csrf, '/api/notes', { case_id: caseId, notes })
+                    drafts.current.delete(caseId)
+                    setSavedNotes(notes.trim()); setNotes(notes.trim())
+                    setNotice('Заметки сохранены отдельно от источников.')
+                  }) }}>Сохранить заметки</Button>
+                  <Button className="button secondary" disabled={busy} onClick={() => onViewer(current)}>Открыть материалы разбора</Button>
+                </div>
                 <div className="workbench-actions">{([['json', 'Сохранить STATE.json'], ['markdown', 'Сохранить отчёт'], ['zip', 'Сохранить пакет источников']] as const).map(([format, label]) => <Button key={format} className="button subtle" disabled={busy} onClick={() => { void perform(async () => { const blob = await exportCase(data.csrf, caseId, format); download(blob, caseId + (format === 'markdown' ? '.md' : '.' + format)); setNotice('Копия подготовлена. Исходные материалы не изменены.') }) }}>{label}</Button>)}</div>
               </>}
             </section>
@@ -184,7 +243,7 @@ export function Workbench({ active, onViewer, onBack }: { active: boolean; onVie
           </section>
           <section className="workbench-card"><span className="eyebrow">04 / Проверить строки</span><h2>Воспроизводимые проверки</h2><p>Работают с выбранным JSON. Учётная причина и полнота базы автоматически не подтверждаются.</p>
             <Choice label="Сценарий проверки" value={scenario} items={(Object.keys(scenarioNames) as Scenario[]).map(id => ({ value: id, label: scenarioNames[id] }))} disabled={busy} change={value => { setScenario(value as Scenario); setInput(null); setInputName(''); setResult(null) }} />
-            <div className="workbench-actions"><FileInput aria-label="Строки проверки JSON" accept=".json" maxSize={4 * 1024 * 1024} disabled={busy} onValueChange={files => { if (files[0]) void perform(() => loadInput(files[0])) }} onReject={() => setError('Выберите JSON размером до 4 МБ.')}><FileInputTrigger className="button secondary">Открыть строки JSON</FileInputTrigger></FileInput><Button className="button secondary" disabled={busy} onClick={() => { setInput(data.scenarios.find(item => item.id === scenario)!.example); setInputName('Учебный пример'); setSynthetic(true); setResult(null) }}>Загрузить учебные строки</Button><Button className="button primary" disabled={busy || !current || input === null} onClick={() => { void perform(runScenario) }}>Выполнить проверку строк</Button></div>
+            <div className="workbench-actions"><FileInput key={JSON.stringify([caseId, scenario])} aria-label="Строки проверки JSON" accept=".json" maxSize={4 * 1024 * 1024} disabled={busy} onValueChange={files => { if (files[0]) void perform(() => loadInput(files[0])) }} onReject={() => setError('Выберите JSON размером до 4 МБ.')}><FileInputTrigger className="button secondary">Открыть строки JSON</FileInputTrigger></FileInput><Button className="button secondary" disabled={busy} onClick={() => { setInput(data.scenarios.find(item => item.id === scenario)!.example); setInputName('Учебный пример'); setSynthetic(true); setResult(null) }}>Загрузить учебные строки</Button><Button className="button primary" disabled={busy || !current || input === null} onClick={() => { void perform(runScenario) }}>Выполнить проверку строк</Button></div>
             {inputName && <p>{inputName}{synthetic ? ' · явно учебные данные' : ' · полнота источника ещё не проверена'}</p>}
             {input !== null && <Collapsible aria-label="Формат исходных строк"><CollapsibleTrigger className="record-link">Показать выбранный JSON</CollapsibleTrigger><CollapsiblePanel><pre className="source-preview">{JSON.stringify(input, null, 2)}</pre></CollapsiblePanel></Collapsible>}
           </section>

@@ -71,12 +71,23 @@ def git(*args: str, binary: bool = False) -> bytes | str:
     return result.stdout if binary else result.stdout.decode("utf-8", errors="replace")
 
 
+def is_private_history(path: str) -> bool:
+    pure = PurePosixPath(path.replace("\\", "/").casefold())
+    return (
+        pure.name.startswith(".state-history.sqlite3")
+        or ".revision-history" in pure.parts
+        or (pure.name.startswith("state.restored-") and pure.suffix == ".json")
+    )
+
+
 def unsafe_path(path: str) -> str | None:
     normalized = path.replace("\\", "/")
     pure = PurePosixPath(normalized)
     if pure.is_absolute() or ".." in pure.parts or re.match(r"^[A-Za-z]:/", normalized):
         return "absolute or traversal path"
     lower_name = pure.name.lower()
+    if is_private_history(path):
+        return "private case history"
     if pure.suffix.lower() in FORBIDDEN_SUFFIXES:
         return "forbidden artifact suffix"
     if lower_name == ".env" or lower_name.startswith(".env."):
@@ -202,19 +213,65 @@ def stream_text_findings(stream) -> tuple[bool, bool, bool]:
     return has_secret, has_machine_path, has_forbidden_container
 
 
-def inspect_git_object(oid: str, object_type: str) -> tuple[bool, bool, bool]:
-    process = subprocess.Popen(
-        ["git", "cat-file", object_type, oid],
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-    )
-    if process.stdout is None:
-        raise subprocess.CalledProcessError(1, process.args)
-    findings = stream_text_findings(process.stdout)
-    _, stderr = process.communicate()
-    if process.returncode != 0:
-        raise subprocess.CalledProcessError(process.returncode, process.args, stderr=stderr)
-    return findings
+class ObjectStream:
+    """Expose exactly one object to the existing incremental scanner."""
+
+    def __init__(self, stream, size: int):
+        self.stream = stream
+        self.remaining = size
+
+    def read(self, size: int) -> bytes:
+        if not self.remaining:
+            return b""
+        data = self.stream.read(min(size, self.remaining))
+        if not data:
+            raise ValueError("truncated object")
+        self.remaining -= len(data)
+        return data
+
+
+def read_batch_entry(stream, oid: str):
+    header = stream.readline(160).split()
+    if len(header) != 3 or header[0] != oid.encode("ascii") or not header[2].isdigit():
+        raise ValueError("missing or mismatched object header")
+    kind = header[1].decode("ascii")
+    body = ObjectStream(stream, int(header[2]))
+    if kind == "tree":
+        # Tree paths and symlinks are checked separately with ls-tree.
+        while body.read(1024 * 1024):
+            pass
+        findings = None
+    elif kind in {"blob", "commit", "tag"}:
+        findings = stream_text_findings(body)
+    else:
+        raise ValueError("unexpected Git object type")
+    if body.remaining or stream.read(1) != b"\n":
+        raise ValueError("incomplete Git object framing")
+    return kind, findings
+
+
+def scan_git_objects(lines: list[str]):
+    """Use one Git process. Keep only the type and flags for each object."""
+    records = {}
+    with subprocess.Popen(
+        ["git", "cat-file", "--batch"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+    ) as process:
+        if process.stdin is None or process.stdout is None:
+            raise OSError("Git streams unavailable")
+        for line in lines:
+            oid = line.partition(" ")[0]
+            if oid in records:
+                continue
+            if not re.fullmatch(r"[a-f0-9]{40}(?:[a-f0-9]{24})?", oid):
+                raise ValueError("unexpected Git object identifier")
+            process.stdin.write(oid.encode("ascii") + b"\n")
+            process.stdin.flush()
+            records[oid] = read_batch_entry(process.stdout, oid)
+        process.stdin.close()
+        if process.stdout.read(1) or process.wait():
+            raise ValueError("incomplete batch scan")
+    return records
 
 
 def inspect_reachable_objects(
@@ -244,6 +301,7 @@ def inspect_reachable_objects(
                 oid, object_type
             )
         except subprocess.CalledProcessError:
+            errors.append("unreadable Git history object")
             continue
         seen.add(oid)
         counts[object_type] += 1
@@ -349,12 +407,9 @@ def commit_root_tree_ids(object_lines, read_type, read_commit) -> set[str]:
         if not oid or oid in seen:
             continue
         seen.add(oid)
-        try:
-            if read_type(oid).strip() != "commit":
-                continue
-            commit_bytes = read_commit(oid)
-        except subprocess.CalledProcessError:
+        if read_type(oid).strip() != "commit":
             continue
+        commit_bytes = read_commit(oid)
         first_line = commit_bytes.partition(b"\n")[0]
         if first_line.startswith(b"tree "):
             tree_id = first_line[5:].decode("ascii", errors="ignore").strip()
@@ -409,18 +464,20 @@ def main() -> int:
             )
 
     object_lines = git("rev-list", "--objects", "--all").splitlines()
-    object_counts, object_errors, _tree_ids = inspect_reachable_objects(
-        object_lines,
-        lambda oid: git("cat-file", "-t", oid),
-        inspect_git_object,
-    )
-    errors.extend(object_errors)
-
-    root_tree_ids = commit_root_tree_ids(
-        object_lines,
-        lambda oid: git("cat-file", "-t", oid),
-        lambda oid: git("cat-file", "commit", oid, binary=True),
-    )
+    try:
+        records = scan_git_objects(object_lines)
+        object_counts, object_errors, _tree_ids = inspect_reachable_objects(
+            object_lines, lambda oid: records[oid][0], lambda oid, kind: records[oid][1],
+        )
+        errors.extend(object_errors)
+        root_tree_ids = commit_root_tree_ids(
+            object_lines,
+            lambda oid: records[oid][0],
+            lambda oid: git("cat-file", "commit", oid, binary=True),
+        )
+    except (OSError, ValueError, subprocess.CalledProcessError):
+        print("PUBLICATION HISTORY VALIDATION: FAIL\n- Incomplete Git object scan", file=sys.stderr)
+        return 1
     ref_names = git("for-each-ref", "--format=%(refname)").splitlines()
     root_tree_ids.update(
         referenced_root_tree_ids(

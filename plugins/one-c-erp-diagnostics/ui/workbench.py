@@ -16,6 +16,7 @@ from workbench_scenarios import execute, examples
 from workbench_storage import Store
 
 SESSION_SECONDS = 900
+EXPORT_BYTES = 64 * 1024 * 1024
 
 
 class Session:
@@ -144,7 +145,7 @@ class Workbench:
                                       test_contour=True, operation=actual_operation, payload=payload, output=output,
                                       timeout=30, credentials=session.credentials, **context)
             BRIDGE.verify(output, **context)
-            raw = (output / "response.json").read_bytes()
+            raw = self._capture_bytes(output / "response.json", manifest["files"]["response.json"]["sha256"])
             response = BRIDGE.decode(raw)
             if operation == "probe":
                 require(response["count"] == 1, "probe_result_mismatch")
@@ -211,40 +212,62 @@ class Workbench:
             parents=[left["evidence_id"], right["evidence_id"]])
         return {**derived, "result": result}
 
+    @staticmethod
+    def _capture_bytes(path, expected_hash):
+        with path.open("rb") as stream:
+            data = stream.read(MAX_BYTES + 1)
+        require(len(data) <= MAX_BYTES, "material_too_large")
+        require(hashlib.sha256(data).hexdigest() == expected_hash, "artifact_hash_mismatch")
+        return data
+
     def export(self, case_id, format):
         case_id = identifier(case_id)
-        case = self.store.case(case_id)
         if format == "json":
-            return public_json(case), "application/json", case_id + ".json"
+            return public_json(self.store.case(case_id)), "application/json", case_id + ".json"
         if format == "markdown":
             return self.store.report(case_id).encode("utf-8"), "text/markdown; charset=utf-8", case_id + ".md"
         require(format == "zip", "unsupported_export")
         with self.store.lock:
             case = self.store.case(case_id)
-            files = {"case.json": public_json(case), "notes.json": public_json(self.store.notes(case_id)),
-                     "report.md": self.store.report(case_id).encode("utf-8")}
-            for item in case["state"]["evidence"]:
-                self.store.artifact(case_id, item["id"])
-                files[item["id"] + ".json"] = self.store.path("cases", case_id, item["id"] + ".json").read_bytes()
-            sources_file = self.store.path("cases", case_id, "sources.json")
-            sources = json.loads(sources_file.read_text(encoding="utf-8")) if sources_file.exists() else {}
-            required_sources = {item["id"] for item in case["state"]["evidence"]
-                                if case["annotations"]["records"][item["id"]]["source"].startswith("bridge:")}
-            require(required_sources <= set(sources), "capture_source_missing")
-            for evidence_id in sorted(required_sources):
-                source = sources[evidence_id]
-                key = identifier(source["capture_key"])
-                folder = self.store.path("cases", case_id, "captures", key)
-                require(hashlib.sha256((folder / "manifest.json").read_bytes()).hexdigest() == source["manifest_sha256"], "capture_manifest_changed")
-                manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
-                BRIDGE.verify(folder, case_id=case_id, evidence_ids=manifest["evidence_ids"], analytic_key=manifest["analytic_key"])
-                for name in ("manifest.json", "request.json", "health.json", "response.json"):
-                    files["captures/" + key + "/" + name] = self.store.path("cases", case_id, "captures", key, name).read_bytes()
-            require(sum(map(len, files.values())) <= 64 * 1024 * 1024, "export_size_limit")
+            notes = self.store._read_notes(case_id)
             output = io.BytesIO()
             with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED) as archive:
-                for name, data in files.items():
+                remaining = EXPORT_BYTES
+
+                def emit(name, data):
+                    nonlocal remaining
+                    require(len(data) <= remaining, "export_size_limit")
+                    remaining -= len(data)
                     archive.writestr(name, data)
+
+                emit("case.json", public_json(case))
+                emit("notes.json", public_json(notes))
+                emit("report.md", self.store._render_report(case, notes).encode("utf-8"))
+                for item in case["state"]["evidence"]:
+                    data = self.store._verified_bytes(case_id, item)
+                    json.loads(data)
+                    emit(item["id"] + ".json", data)
+                    del data
+                sources_file = self.store.path("cases", case_id, "sources.json")
+                sources = json.loads(sources_file.read_text(encoding="utf-8")) if sources_file.exists() else {}
+                required_sources = {item["id"]: item["artifact_hash"] for item in case["state"]["evidence"]
+                                    if case["annotations"]["records"][item["id"]]["source"].startswith("bridge:")}
+                require(required_sources.keys() <= set(sources), "capture_source_missing")
+                for evidence_id in sorted(required_sources):
+                    source = sources[evidence_id]
+                    key = identifier(source["capture_key"])
+                    folder = self.store.path("cases", case_id, "captures", key)
+                    manifest_path = self.store.path("cases", case_id, "captures", key, "manifest.json")
+                    raw = self._capture_bytes(manifest_path, source["manifest_sha256"])
+                    manifest = BRIDGE.decode(raw)
+                    BRIDGE.verify(folder, case_id=case_id, evidence_ids=[evidence_id], analytic_key=manifest["analytic_key"])
+                    require(manifest["files"]["response.json"]["sha256"] == required_sources[evidence_id],
+                            "capture_response_mismatch")
+                    prefix = "captures/" + key + "/"
+                    emit(prefix + "manifest.json", raw)
+                    for name in ("request.json", "health.json", "response.json"):
+                        member = self.store.path("cases", case_id, "captures", key, name)
+                        emit(prefix + name, self._capture_bytes(member, manifest["files"][name]["sha256"]))
             return output.getvalue(), "application/zip", case_id + ".zip"
 
     def dispatch(self, path, body):

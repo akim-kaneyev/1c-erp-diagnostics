@@ -327,6 +327,39 @@ class SecurityControlTests(unittest.TestCase):
         self.assertIn("unsafe historical link target", rendered)
         self.assertNotIn(target, rendered)
 
+    def test_batch_scan_preserves_boundaries_and_binary_detection(self) -> None:
+        oid = "a" * 40
+        def entry(kind, payload):
+            return f"{oid} {kind} {len(payload)}\n".encode() + payload + b"\n"
+        stream = io.BytesIO(entry("tree", b"paths") + entry("blob", b"\x00PK\x03\x04\n")
+                            + entry("commit", b"") + entry("tag", b"safe"))
+        self.assertEqual(HISTORY.read_batch_entry(stream, oid), ("tree", None))
+        self.assertEqual(HISTORY.read_batch_entry(stream, oid), ("blob", (False, False, True)))
+        for kind in ("commit", "tag"):
+            self.assertEqual(HISTORY.read_batch_entry(stream, oid), (kind, (False, False, False)))
+        self.assertEqual(stream.read(), b"")
+
+    def test_incomplete_or_mismatched_history_never_passes(self) -> None:
+        oid = "a" * 40
+        for data in ("missing\n", "blob 20\nshort", "blob 1\nx", "blob 0\nx", "unknown 0\n\n"):
+            with self.subTest(data=data), self.assertRaises(ValueError):
+                HISTORY.read_batch_entry(io.BytesIO(f"{oid} {data}".encode()), oid)
+        with self.assertRaises(ValueError):
+            HISTORY.read_batch_entry(io.BytesIO(f"{oid} tag 0\n\n".encode()), "b" * 40)
+        def fail(oid, kind):
+            raise subprocess.CalledProcessError(1, ["git"])
+        _, errors, _ = HISTORY.inspect_reachable_objects([oid], lambda name: "blob", fail)
+        self.assertTrue(errors)
+
+    def test_private_history_stays_out_of_source_and_archives(self) -> None:
+        for path in ("local/.state-history.sqlite3", "a/.STATE-HISTORY.sqlite3-wal",
+                     r"folder\STATE.restored-42.json", ".revision-history/objects/example.gz"):
+            with self.subTest(path=path):
+                self.assertTrue(PUBLIC.is_private_history(path))
+                self.assertEqual(HISTORY.unsafe_path(path), "private case history")
+        self.assertFalse(PUBLIC.is_private_history("templates/case/STATE.json"))
+        self.assertIsNone(HISTORY.unsafe_path("templates/case/STATE.json"))
+
     def test_tree_and_archive_secret_detection_never_echoes_value(self) -> None:
         field = "pass" + "word"
         value = "synthetic_" + "marker_" * 4

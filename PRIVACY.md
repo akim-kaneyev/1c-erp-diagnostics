@@ -2,7 +2,7 @@
 
 ## Scope
 
-`1C ERP Diagnostics` v0.5.2 is a skills-first plugin and marketplace package. The project does not operate a developer-owned MCP server, API endpoint, analytics backend, user database, telemetry service or custom OAuth service.
+`1C ERP Diagnostics` v0.5.4 is a skills-first plugin and marketplace package. The project does not operate a developer-owned MCP server, API endpoint, analytics backend, user database, telemetry service or custom OAuth service.
 
 The marketplace also references independently maintained companion plugins such as Unica, 1C Skills and Jev. Those companions are not operated, copied or controlled by this project and retain their own privacy policies, permissions and data-handling behavior.
 
@@ -85,3 +85,9 @@ The independently installed user skill remains separate. The viewer's component 
 ## Opt-in local workbench (0.5.0)
 
 The separate workbench sends explicitly selected JSON and notes only to its own loopback API and persists them in a private user directory. Profiles contain no credentials. Sign-in sends existing test-base credentials to the local API and exact selected bridge; passwords and session tokens remain in process memory for at most 15 minutes and are cleared from the form after an attempt. The app uses no browser storage. Raw request/response captures may contain confidential metadata/business fields. Exports are explicit local downloads; ZIP uses a verified allowlist. No case data is sent to a developer-operated service. See [workbench boundaries and retention](docs/WORKBENCH.md). Starting the workbench does not install or publish a 1C service.
+
+Local checkpoints can contain the complete private state. The local revision store holds manifest data and compressed file contents. Neither format provides encryption. Keep both in private storage with the same access restrictions as the case, outside public artifacts, version control and shared cloud directories. Use only reviewed, sanitized inputs.
+
+## Screen observations
+
+Skydive is an optional desktop feature operated separately by the user. This plugin adds no screen, microphone, transcript or desktop-control connection. Use only a permitted sanitized desktop. Review [the provider’s instructions](https://help.openai.com/en/articles/20001745-using-skydive-on-mac-and-windows) before starting a session. A text prompt cannot enforce read-only mode. Keep confidential documents, notifications and credentials off the shared desktop. Draft notes stay in page memory until saved. Saved notes appear in Markdown and ZIP exports. Keep those exports, checkpoints and revision stores private.

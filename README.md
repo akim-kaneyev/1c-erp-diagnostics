@@ -7,7 +7,7 @@
 <p align="center">
   <a href="https://github.com/akim-kaneyev/1c-erp-diagnostics/actions/workflows/validate.yml"><img alt="Validation" src="https://github.com/akim-kaneyev/1c-erp-diagnostics/actions/workflows/validate.yml/badge.svg" /></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-gold.svg" /></a>
-  <img alt="Version 0.5.2" src="https://img.shields.io/badge/version-0.5.2-0D1B2A.svg" />
+  <img alt="Version 0.5.4" src="https://img.shields.io/badge/version-0.5.4-0D1B2A.svg" />
   <img alt="Public Preview" src="https://img.shields.io/badge/status-public%20preview-2563EB.svg" />
   <img alt="1C ERP" src="https://img.shields.io/badge/domain-1C%3AERP-F5B800.svg" />
 </p>
@@ -15,6 +15,10 @@
 <p align="center"><strong>One evidence-first entrypoint for 1C:ERP diagnostics, backed by a verified companion marketplace and dynamic Gate 0–10 orchestration.</strong></p>
 
 > Independent community project. Not affiliated with or endorsed by 1C Company, OpenAI, Ingvar Consulting or the 1C Skills maintainers. Product names and trademarks belong to their respective owners.
+
+## С чего начать
+
+[От экрана 1С к проверке строк](plugins/one-c-erp-diagnostics/skills/one-c-erp-evidence-intake/references/screen-observation.ru.md) — русская инструкция с примером для Velis. Две учебные выгрузки дают по 10 единиц каждая. Сверка находит три расхождения. Шаблон наблюдения работает без подключения к базе. При желании используйте Skydive для подсказок в отдельном сеансе ChatGPT.
 
 ## Why this project exists
 
@@ -224,9 +228,9 @@ The eval suite is validated in CI. A plugin version is runtime-accepted only aft
 
 ## Status
 
-**v0.5.2 Public Preview release candidate.** Pins Unica 0.18.0 and explains when its dependency installer and new runtime operations require separate authorization. See [companion privacy settings](PRIVACY.md). Retains the opt-in [local workbench](docs/WORKBENCH.md) for authenticated read capture, private cases, notes, source packages and deterministic row checks. Includes first-party fixed-command read-only bridge source; build/install/live acceptance are separate. Retains the immutable file viewer and 35 reviewed skills. It preserves the five-plugin marketplace, 26-case strict suite, original Velis assets and existing diagnostic contracts.
+**v0.5.4 Public Preview release candidate.** Adds an editable observation template, keeps row inputs and results scoped to the current case, and verifies captured bytes against the corresponding evidence. Includes [compact case history](plugins/one-c-erp-diagnostics/skills/one-c-erp-case-state/SKILL.md) and streams verified evidence into ZIP exports. Retains Unica 0.18.0 and explains when its dependency installer and new runtime operations require separate authorization. See [companion privacy settings](PRIVACY.md). Retains the opt-in [local workbench](docs/WORKBENCH.md) for authenticated read capture, private cases, notes, source packages and deterministic row checks. Includes first-party fixed-command read-only bridge source; build/install/live acceptance are separate. Retains the immutable file viewer and 35 reviewed skills. It preserves the five-plugin marketplace, 26-case strict suite, original Velis assets and existing diagnostic contracts.
 
-Protected PR CI, CodeQL and exact-version clean-session acceptance are tracked separately. Version 0.3.11 passed its complete 26-case run for accepted source `13e5d9b09b09028985bfd439eca045de7f6a567d`; merged main `d69db19504e7525ea1c1e95146c3b2070ab8b5f0` has the identical Git tree. Version 0.4.0 also passed all 26 cases at accepted source `dd351682e6eb14520308824d2b0e7e44323dae88`, merged as `17f92b7e9e3303546341f082dae3faf4582e9a11` with an identical tree (PR #43). These historical runs do not automatically accept changed v0.5.2 package contents. See [Windows plugin updates](docs/PLUGIN_UPDATES.md). See the candidate PR evidence and [runtime acceptance procedure](docs/RUNTIME_ACCEPTANCE.md).
+Protected PR CI, CodeQL and exact-version clean-session acceptance are tracked separately. Version 0.3.11 passed its complete 26-case run for accepted source `13e5d9b09b09028985bfd439eca045de7f6a567d`; merged main `d69db19504e7525ea1c1e95146c3b2070ab8b5f0` has the identical Git tree. Version 0.4.0 also passed all 26 cases at accepted source `dd351682e6eb14520308824d2b0e7e44323dae88`, merged as `17f92b7e9e3303546341f082dae3faf4582e9a11` with an identical tree (PR #43). These historical runs do not automatically accept changed v0.5.4 package contents. See [Windows plugin updates](docs/PLUGIN_UPDATES.md). See the candidate PR evidence and [runtime acceptance procedure](docs/RUNTIME_ACCEPTANCE.md).
 
 Public preview means the workflow is usable and safety-tested, but host capabilities, companion availability and cross-plugin delegation may vary by ChatGPT/Codex plan, workspace, session and permissions. Gate 0 must always report actual runtime state outside deterministic synthetic eval snapshots.
 

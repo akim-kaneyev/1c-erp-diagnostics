@@ -118,6 +118,11 @@ Apply `one-c-erp-capability-discovery`, `one-c-erp-case-state` and the canonical
 Apply `one-c-erp-goal-contract`. Completion must be verifiable. Separate current goal/task scope from any linked 1C incident. A bounded evidence-sufficiency assessment can close independently from the unresolved linked incident.
 
 ### Gate 2 — intake
+
+For screen or voice observations, including Skydive, apply `one-c-erp-evidence-intake`. Treat a user's description as a lead. Never infer live access, permission, independent evidence or a complete population from a screenshot or transcript. Keep synthetic capability snapshots exact.
+
+For file-producing work apply `one-c-erp-case-state` before staging. Keep one current STATE.json and an append-only history of distinct changes. Use its checkpoint script for valid private case state. Reuse verified unchanged material by reference and save only changed outputs. Never clone the project or include prior archives in a new working ZIP by default. Preserve distinct source IDs, run receipts, previous editions, original evidence and any separately required independent backup. Deliver a full copy when requested. A changed input still requires a freshness check.
+
 Apply `one-c-erp-evidence-intake`, `one-c-erp-data-safety`, and when relevant `one-c-erp-artifact-extraction`. Account for every supplied source/attachment. For every material derived artifact preserve parent Evidence IDs, transformation, tool/version/ref, run identity when applicable and output identifier/hash. Broken material lineage blocks conclusions it supports.
 
 ### Gate 3 — plan

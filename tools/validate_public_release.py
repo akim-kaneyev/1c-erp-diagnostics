@@ -8,6 +8,11 @@ import sys
 import zlib
 from pathlib import Path
 
+try:
+    from validate_publication_history import is_private_history
+except ModuleNotFoundError:
+    from tools.validate_publication_history import is_private_history
+
 ROOT = Path(__file__).resolve().parents[1]
 PLUGIN_DIR = ROOT / "plugins" / "one-c-erp-diagnostics"
 MANIFEST = PLUGIN_DIR / ".codex-plugin" / "plugin.json"
@@ -462,7 +467,7 @@ def main() -> int:
         for path in ROOT.rglob("*")
         if path.is_file()
         and ".git" not in path.parts
-        and is_root_case_path(str(path.relative_to(ROOT)))
+        and (is_root_case_path(str(path.relative_to(ROOT))) or is_private_history(str(path.relative_to(ROOT))))
     ]
     if case_files:
         fail(

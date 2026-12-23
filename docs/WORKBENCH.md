@@ -8,6 +8,10 @@ python plugins/one-c-erp-diagnostics/ui/serve_ui.py --workbench --open
 
 No Node.js installation is needed to use the packaged build. The server binds to literal IPv4 loopback, chooses an available port, verifies bundled asset hashes and requires exact Host/Origin plus a random CSRF token for API writes. Close it with Ctrl+C. Closing the browser alone does not stop it.
 
+## Record a screen observation without signing in
+
+Create or select a case, then use **Добавить шаблон наблюдения 1С**. Fill in the visible context, symptom, expected value and independent check. This app never starts Skydive or captures the screen or microphone. Paste only reviewed, sanitized text. A draft belongs to this case in the current page. **Отменить правки** restores the last saved notes. Save explicitly before exporting or closing the page. Switching cases clears selected rows, document IDs and results. See the [Russian walkthrough](../plugins/one-c-erp-diagnostics/skills/one-c-erp-evidence-intake/references/screen-observation.ru.md).
+
 ## Connect and collect
 
 1. Add a profile with a literal loopback bridge URL, expected metadata name and an explicit test-contour declaration. The server/base must already have been selected and authorized; no profile is selected automatically.
@@ -26,7 +30,7 @@ An existing credential-free profile can be imported with `--profile <selected.js
 
 Choose one scenario and import JSON (maximum 4 MB, 1,000 rows per input). **Загрузить учебные строки** provides a clearly marked synthetic example of the selected contract:
 
-- **Сравнение строк:** explicit `key_fields`, `value_fields`, `left`, `right`, optional `numeric_fields`. Duplicate analytic keys are refused. Missing/changed rows are reported; at most 2,000 differences are displayed with truncation stated.
+- **Сравнение строк:** explicit `key_fields`, `value_fields`, `left`, `right`, optional `numeric_fields`. Duplicate analytic keys and two empty inputs are refused. Numeric checks also cover unpaired rows. Missing/changed rows are reported; at most 2,000 differences are displayed with truncation stated.
 - **Отрицательные остатки:** explicit analytic keys and quantity field. Only the supplied population is checked.
 - **Распределение расходов:** delegates the packaged accounting-invariants validator; decimal amounts must be strings to preserve exact arithmetic. A balanced total alone does not prove the allocation is correct.
 

@@ -23,6 +23,8 @@
 .checkbox-line [data-slot="checkbox"] { width: 22px; height: 22px; border: 1px solid #66758a; border-radius: 4px; display: grid; place-items: center; color: #fff; background: #fff; }
 .checkbox-line [data-slot="checkbox"][data-checked] { background: #2455b2; border-color: #2455b2; }
 .workbench-card .record-link { margin-block: 10px; }
+.workbench-card .note-actions { margin-block: 4px; gap: 4px 16px; }
+.workbench-card .note-actions .record-link { margin-block: 0; font-size: 12px; white-space: normal; text-align: start; }
 .workbench-card pre { max-height: 380px; overflow: auto; }
 [hidden] { display: none !important; }
 @media (max-width: 1050px) { .workbench-grid { grid-template-columns: 1fr; } }

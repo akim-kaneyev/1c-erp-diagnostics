@@ -9,7 +9,7 @@ let approved = false
 const agent = createAgent({ allow: step => !step.confirm || approved })
 const requests: { path: string; body: Record<string, unknown> }[] = []
 const profile = { id: 'TEST', label: 'Учебная база', base_url: 'http://127.0.0.1:9091/demo/hs/velis-readonly', expected_metadata_name: 'Synthetic', test_contour: true, contour_note: 'Изолированный пример' }
-const initial = { version: '0.5.2', csrf: 'synthetic-csrf', profiles: [profile], cases: [{ id: 'CASE-DEMO', title: 'Учебный разбор', evidence_count: 3 }], scenarios: [{ id: 'compare', example: { key_fields: ['id'], value_fields: ['amount'], left: [{ id: 'A', amount: '1' }], right: [{ id: 'A', amount: '2' }] } }] }
+const initial = { version: '0.5.4', csrf: 'synthetic-csrf', profiles: [profile], cases: [{ id: 'CASE-DEMO', title: 'Учебный разбор', evidence_count: 3 }, { id: 'CASE-SECOND', title: 'Второй разбор', evidence_count: 0 }], scenarios: [{ id: 'compare', example: { key_fields: ['id'], value_fields: ['amount'], left: [{ id: 'A', amount: '1' }], right: [{ id: 'A', amount: '2' }] } }] }
 const controls = () => userEvent.setup({ pointerEventsCheck: 0 })
 async function action(ref: string, action: string, ...args: unknown[]) {
   let result
@@ -30,7 +30,7 @@ async function mount() {
     expect(path).toMatch(/^\/api\//)
     if (options?.method === 'POST') expect((options.headers as Record<string, string>)['X-Diagnostics-CSRF']).toBe('synthetic-csrf')
     const data = path === '/api/bootstrap' ? initial
-      : path === '/api/case' ? { bundle: demo, notes: { notes: '' } }
+      : path === '/api/case' ? { bundle: { ...demo, state: { ...demo.state, case_id: body.case_id, runs: demo.state.runs.map(run => ({ ...run, case_id: body.case_id })) } }, notes: { notes: '' } }
       : path === '/api/connect' ? { session_id: 'synthetic-session', server_read_only: true, health: { metadataName: 'Synthetic' } }
       : path === '/api/capture' ? { case: demo, evidence_id: 'E-READ', response: body.operation === 'metadata' ? { documents: [{ name: 'SyntheticDoc', synonym: 'Учебный документ' }] } : {} }
       : path === '/api/scenario' ? { case: demo, evidence_id: 'E-RESULT', result: { validation_status: 'PASS', limitations: ['Учебные строки; причина не установлена'] } }
@@ -122,4 +122,61 @@ test('test-contour checkbox supports keyboard and boolean agent values', async (
   await user.keyboard(' ')
   expect(checkbox.getAttribute('aria-checked')).toBe('false')
   expect(screen.getByRole('button', { name: 'Сохранить подключение' }).hasAttribute('disabled')).toBe(true)
+})
+
+test('changing case clears the previous result and input before another run', async () => {
+  await mount()
+  await choose('Сохранённый разбор', 'Учебный разбор')
+  await action('Загрузить учебные строки', 'press')
+  await action('Выполнить проверку строк', 'press')
+  await screen.findByLabelText('Результат проверки строк')
+  await choose('Сохранённый разбор', 'Второй разбор')
+  expect(requests.filter(item => item.path === '/api/case').at(-1)?.body.case_id).toBe('CASE-SECOND')
+  expect(screen.queryByLabelText('Результат проверки строк')).toBeNull()
+  expect(screen.queryByText(/явно учебные данные/)).toBeNull()
+  expect((await action('Выполнить проверку строк', 'press')).ok).toBe(false)
+  expect(requests.filter(item => item.path === '/api/scenario')).toHaveLength(1)
+})
+
+test('screen observation is an explicit editable draft scoped to the current case', async () => {
+  await mount()
+  const user = controls()
+  await choose('Сохранённый разбор', 'Учебный разбор')
+  const template = 'Добавить шаблон наблюдения 1С'
+  const field = screen.getByLabelText('Заметки к разбору') as HTMLTextAreaElement
+  const previous = 'Сверка выпуска'
+  await action('Заметки к разбору', 'setValue', previous)
+  const before = requests.length
+  screen.getByRole('button', { name: template }).focus()
+  await user.keyboard('{Enter}')
+  expect(document.activeElement).toBe(field)
+  const draft = field.value
+  expect(draft.startsWith(previous + '\n\nНаблюдение с экрана 1С')).toBe(true)
+  expect(draft).toContain('Период, организация и отборы')
+  expect(draft).toContain('С чем сверить и по какому ключу')
+  expect(requests).toHaveLength(before)
+  await choose('Сохранённый разбор', 'Второй разбор')
+  expect(field.value).toBe('')
+  await choose('Сохранённый разбор', 'Учебный разбор')
+  expect(field.value).toBe(draft)
+  await action('Отменить правки', 'press')
+  expect(field.value).toBe('')
+  expect((await action(template, 'press')).ok).toBe(true)
+  expect(field.value).toContain('Что ожидалось')
+  expect(requests.some(item => ['/api/notes', '/api/capture', '/api/connect'].includes(item.path))).toBe(false)
+  const edited = field.value + 'нет расшифровки'
+  await action('Заметки к разбору', 'setValue', edited)
+  await action('Сохранить заметки', 'press')
+  expect(requests.filter(item => item.path === '/api/notes').map(item => item.body)).toEqual([{ case_id: 'CASE-DEMO', notes: edited }])
+  expect(screen.queryByText('Отменить правки')).toBeNull()
+})
+
+test('the template cannot truncate existing notes', async () => {
+  await mount()
+  await choose('Сохранённый разбор', 'Учебный разбор')
+  const text = 'Я'.repeat(9999)
+  await action('Заметки к разбору', 'setValue', text)
+  expect((await action('Добавить шаблон наблюдения 1С', 'press')).ok).toBe(false)
+  expect((screen.getByLabelText('Заметки к разбору') as HTMLTextAreaElement).value).toBe(text)
+  expect(requests.some(item => item.path === '/api/notes')).toBe(false)
 })

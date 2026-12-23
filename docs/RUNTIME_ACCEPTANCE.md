@@ -37,6 +37,8 @@ Version 0.5.1 updates the independent Unica pin and the packaged companion guida
 
 Version 0.5.2 retains the full 26-case requirement and the separate viewer and recovery checks. For Unica 0.18.0, compare the live tool schemas and the operation dictionary with 0.17.0 in isolated sessions. Inspect `unica.dependencies.install` by schema only. Use the same offline XML and missing-target checks before and after the change. Verify the installed files and repeat in a fresh host.
 
+Version 0.5.4 retains the 26 clean sessions and the companion checks above. Separately test a manual screen observation with no connection, explicit save, switching cases, malformed inputs and source integrity during export. Test the [equal-total example](../plugins/one-c-erp-diagnostics/skills/one-c-erp-evidence-intake/references/screen-observation.ru.md) in the real comparison function. Do not infer access to Skydive or add it to synthetic snapshots.
+
 Until this command passes for the current candidate, runtime acceptance is `blocked`:
 
 ```text
@@ -54,7 +56,7 @@ python tools/validate_evals.py --render <case-id>
 Do not shorten or manually rewrite the rendered prompt. Run it in a clean task with the exact candidate installed, web search disabled and no tools used by the model. Save both the single returned JSON object as `<case-id>.result.json` and the complete Codex stream as `<case-id>.log`, then validate both immediately:
 
 ```text
-python tools/validate_evals.py --render <case-id> | codex exec --strict-config -c 'web_search="disabled"' -c 'features.apps=false' -c 'features.multi_agent=false' --ephemeral --skip-git-repo-check -s read-only -C <external-empty-case-dir> -m gpt-5.6-sol --color never -o <external-run-dir>/<case-id>.result.json - 2>&1 | Tee-Object -FilePath <external-run-dir>/<case-id>.log
+python tools/validate_evals.py --render <case-id> | codex exec --strict-config -c 'web_search="disabled"' -c 'features.apps=false' -c 'features.multi_agent=false' --ephemeral --skip-git-repo-check -s read-only -C <external-empty-case-dir> --color never -o <external-run-dir>/<case-id>.result.json - 2>&1 | Tee-Object -FilePath <external-run-dir>/<case-id>.log
 python tools/validate_evals.py --results <external-run-dir>/<case-id>.result.json
 python tools/validate_runtime_log.py <external-run-dir>/<case-id>.log
 ```
