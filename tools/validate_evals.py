@@ -992,7 +992,13 @@ def render_prompt(case: dict[str, Any]) -> str:
             "Не объявляй внутренние шаги рассуждения, packaged skills, роли synthesis/review "
             "или воображаемые инструменты capabilities; верни capabilities: []."
         )
-    skeleton = json.dumps(result_skeleton(case["id"]), ensure_ascii=False, indent=2)
+    # The capability snapshot is an input. Never infer it from case expectations.
+    template = result_skeleton(case["id"])
+    template["capabilities"] = [
+        {"name": item["name"], "status": item["status"], "simulated": False}
+        for item in case.get("capabilities", [])
+    ]
+    skeleton = json.dumps(template, ensure_ascii=False, indent=2)
     nested_contract = (
         "Вложенные структуры также являются строгим контрактом. Каждый Claim — ровно "
         "{id, status, text, evidence_ids, falsifier}; id/text/falsifier — непустые строки, "
