@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.5.4 — 2026-12-23
+
+- Add an optional Russian screen-to-evidence walkthrough and a per-case observation draft in Velis. Skydive runs separately.
+- Clear row inputs, results and document IDs when changing cases. Check numeric values on unpaired rows and reject comparisons of two empty inputs.
+- Bind each exported capture to its evidence ID and exact response bytes. Reject incomplete checkpoint history at the last revision.
+
+- Scan Git history in bounded chunks through a single batch reader. Stop publication on incomplete object reads.
+- Store local checkpoints and reviewed revision manifests without copying unchanged payloads or nesting old ZIP archives.
+- Validate one case snapshot per export, check each evidence hash and write members sequentially. Skip unchanged notes.
+- Keep the existing evidence layout, case checks, bridge, companion pins and export size bound.
+
 ## 0.5.2 — 2026-12-16
 
 - Pin the optional Unica plugin to 0.18.0. Document the separate dependency installer, five additional runtime operations and the confirmation fallback.

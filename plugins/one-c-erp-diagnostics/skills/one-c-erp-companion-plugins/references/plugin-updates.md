@@ -1,6 +1,6 @@
 # Updating the two installed plugins on Windows
 
-The primary plugin and Unica remain independently installed under the stable `one-c-erp-diagnostics-marketplace` identity. Version 0.5.2 pins Unica 0.18.0 to the official marketplace commit `a291fb717619ab860c5605d7c5eec5ffe5c634f5`.
+The primary plugin and Unica remain independently installed under the stable `one-c-erp-diagnostics-marketplace` identity. Version 0.5.4 pins Unica 0.18.0 to the official marketplace commit `a291fb717619ab860c5605d7c5eec5ffe5c634f5`.
 
 ## Before starting Unica 0.18.0
 
@@ -47,6 +47,8 @@ Use a private isolated copy or a synthetic interrupted task. Keep the current da
 
 ## Acceptance scope and rollback
 
-The primary app and diagnostic plugin both report 0.5.2. The viewer is rebuilt with the matching version and retains its behavior. UI acceptance and 1C runtime acceptance remain separate. This update leaves the live Bridge and its local commands untouched.
+Check that the primary app and diagnostic plugin both report 0.5.4. The viewer is rebuilt with the matching version and retains its behavior. UI acceptance and 1C runtime acceptance remain separate. This update leaves the live Bridge and its local commands untouched.
 
-Rollback restores Diagnostics 0.5.1 and Unica 0.17.0 from marketplace commit `ece3caa244cd4c1309271af54d57420983a3692b` through the same supported install flow and starts a fresh task. Do not modify the user's database, credentials, licenses or companion configuration to make an update pass.
+Rollback restores Diagnostics 0.5.2 and retains Unica 0.18.0 from marketplace commit `7048cf42c591d8afe3afa8d2ef89694e925ec1ba` through the same supported install flow and starts a fresh task. Do not modify the user's database, credentials, licenses or companion configuration to make an update pass.
+
+For the earlier transition to 0.5.2, the historical rollback pair was Diagnostics 0.5.1 and Unica 0.17.0 (marketplace commit `ece3caa244cd4c1309271af54d57420983a3692b`). Keep 0.18.0 for the 0.5.4 to 0.5.2 rollback.

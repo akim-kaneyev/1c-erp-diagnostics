@@ -207,6 +207,48 @@ class WorkbenchTests(unittest.TestCase):
         with self.assertRaisesRegex(WorkbenchError, "artifact_hash_mismatch"):
             self.app.export("CASE-TEST", "zip")
 
+    def test_export_rejects_another_valid_capture_from_same_case(self):
+        session = self.sign_in()
+        first = self.capture(session, "health")["evidence_id"]
+        other = self.capture(session, "health")["evidence_id"]
+        index = self.app.store.root / "cases/CASE-TEST/sources.json"
+        entries = json.loads(index.read_bytes())
+        entries[first], entries[other] = entries[other], entries[first]
+        index.write_text(json.dumps(entries), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "evidence_context_mismatch"):
+            self.app.export("CASE-TEST", "zip")
+
+    def test_export_matches_artifact_and_capture_response(self):
+        result = self.capture(self.sign_in(), "probe")
+        case = self.app.store.root / "cases/CASE-TEST"
+        artifact = case / (result["evidence_id"] + ".json")
+        raw = artifact.read_bytes() + b" "
+        artifact.write_bytes(raw)
+        saved = result["case"]
+        saved["state"]["evidence"][0]["artifact_hash"] = hashlib.sha256(raw).hexdigest()
+        self.app.store.write(case / "case.json", saved)
+        with self.assertRaisesRegex(WorkbenchError, "capture_response_mismatch"):
+            self.app.export("CASE-TEST", "zip")
+
+    def test_export_cannot_include_data_changed_after_verification(self):
+        receipt = self.capture(self.sign_in(), "probe")
+        verify = BRIDGE.verify
+
+        def change_after_check(folder, **context):
+            result = verify(folder, **context)
+            (folder / "response.json").write_bytes(b"{}")
+            return result
+
+        with patch.object(BRIDGE, "verify", side_effect=change_after_check):
+            try:
+                raw = self.app.export("CASE-TEST", "zip")[0]
+            except WorkbenchError as error:
+                self.assertEqual(str(error), "artifact_hash_mismatch")
+            else:
+                with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+                    response, = [name for name in archive.namelist() if name.endswith("/response.json")]
+                    self.assertEqual(archive.read(response), archive.read(receipt["evidence_id"] + ".json"))
+
     def test_paths_secrets_and_duplicate_case_are_rejected(self):
         with self.assertRaisesRegex(WorkbenchError, "invalid_id"):
             self.app.store.case("../../outside")
@@ -253,6 +295,24 @@ class ScenarioTests(unittest.TestCase):
                     execute('allocation', value)
                 analysis.assert_not_called()
 
+    def test_screen_walkthrough_checks_keys_both_directions_even_when_totals_match(self):
+        guide = UI.parent / "skills/one-c-erp-evidence-intake/references/screen-observation.ru.md"
+        example = guide.read_text(encoding="utf-8").split("```json", 1)[1].split("```", 1)[0]
+        payload = json.loads(example)
+        self.assertEqual(payload["key_fields"], ["document", "line", "item", "warehouse"])
+        for side in ("left", "right"):
+            self.assertEqual(sum(int(row["quantity"]) for row in payload[side]), 10)
+        result = execute("compare", payload)
+        self.assertEqual(result["difference_count"], 3)
+        self.assertEqual([(item["key"][1], item["kind"]) for item in result["differences"]],
+                         [(1, "changed"), (2, "removed"), (3, "added")])
+        self.assertFalse(result["truncated"])
+        payload["right"] = list(reversed(payload["left"]))
+        self.assertEqual(execute("compare", payload)["difference_count"], 0)
+        payload["right"].append(dict(payload["right"][0]))
+        with self.assertRaisesRegex(WorkbenchError, "ambiguous_duplicate_key"):
+            execute("compare", payload)
+
     def test_numeric_comparison_preserves_exact_values_and_rejects_ambiguous_keys(self):
         value = examples()["compare"]
         result = execute("compare", value)
@@ -262,6 +322,17 @@ class ScenarioTests(unittest.TestCase):
         value["left"].append(dict(value["left"][0]))
         with self.assertRaisesRegex(WorkbenchError, "ambiguous_duplicate_key"):
             execute("compare", value)
+
+    def test_unmatched_rows_still_require_valid_numeric_values(self):
+        for side in ("left", "right"):
+            payload = examples()["compare"]
+            payload[side][0].update(item="other", quantity="unknown")
+            with self.subTest(side=side), self.assertRaisesRegex(WorkbenchError, "invalid_decimal"):
+                execute("compare", payload)
+
+    def test_two_empty_inputs_cannot_establish_a_match(self):
+        with self.assertRaisesRegex(WorkbenchError, "empty_comparison"):
+            execute("compare", dict(examples()["compare"], left=[], right=[]))
 
     def test_negative_stock_is_bound_to_provided_analytics(self):
         value = examples()["negative-stock"]

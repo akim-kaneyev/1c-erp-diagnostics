@@ -102,6 +102,11 @@ Resume prior valid state. Inventory only capabilities actually exposed and class
 State concrete outcome, scope, verification evidence, exclusions and stop condition. Separate current task scope from linked incident scope. A bounded evidence-sufficiency assessment may close independently from the unresolved linked incident.
 
 ## Gate 2 — Evidence intake
+
+For screen or voice observations, including Skydive, apply `one-c-erp-evidence-intake`. Treat a user's description as a lead. Never infer live access, permission, independent evidence or a complete population from a screenshot or transcript. Keep synthetic capability snapshots exact.
+
+For file-producing work apply `one-c-erp-case-state` before staging. Keep one current STATE.json and an append-only history of distinct changes. Use its checkpoint script for valid private case state. Reuse verified unchanged material by reference and save only changed outputs. Never clone the project or include prior archives in a new working ZIP by default. Preserve distinct source IDs, run receipts, previous editions, original evidence and any separately required independent backup. Deliver a full copy when requested. A changed input still requires a freshness check.
+
 Inventory supplied files/screenshots/text; record what each proves, limitations, missing evidence and blind spots. Prefer immutable identifiers/hashes. Give every source/attachment an Evidence ID and disposition `examined | unreadable | duplicate | irrelevant_with_reason | blocked`. Gate 2 cannot pass while evidence is unaccounted for.
 
 For derived evidence record `derived_from`, transformation, tool/version/ref, `run_id` when executable and output hash/identifier. Broken material derivation lineage blocks final establishment.

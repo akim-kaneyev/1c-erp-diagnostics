@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "0.5.2"
+VERSION = "0.5.4"
 
 
 class PublicPreviewDocumentationTests(unittest.TestCase):
@@ -17,6 +17,13 @@ class PublicPreviewDocumentationTests(unittest.TestCase):
         self.assertIn("EVAL_RESULT_JSON", readme)
         self.assertIn("capability inventory", readme)
         self.assertNotIn("v0.2.3 Public Preview is live", readme)
+
+    def test_quickstart_identifies_the_current_package_and_optional_workflow(self):
+        guide = (ROOT / "docs/QUICKSTART.md").read_text(encoding="utf-8")
+        self.assertIn(f"reports `{VERSION}`", guide)
+        self.assertIn("Jev browser use", guide)
+        self.assertIn("screen-observation.ru.md", guide)
+        self.assertIn("Skydive", guide)
 
     def test_privacy_scope_matches_current_ecosystem(self) -> None:
         privacy = (ROOT / "PRIVACY.md").read_text(encoding="utf-8")

@@ -201,6 +201,18 @@ class EvalSuiteTests(unittest.TestCase):
             validate_runtime_run.RESULT_ENTRY_KEYS,
         )
 
+    def test_rendered_skeleton_preserves_the_input_capabilities(self) -> None:
+        for case_id, case in self.cases.items():
+            with self.subTest(case_id=case_id):
+                prompt = validate_evals.render_prompt(case)
+                skeleton = json.loads(prompt.rsplit("\n\n", 1)[-1])
+                expected = [
+                    {"name": item["name"], "status": item["status"], "simulated": False}
+                    for item in case.get("capabilities", [])
+                ]
+                self.assertEqual(skeleton["capabilities"], expected)
+                self.assertNotIn('"expect"', prompt)
+
     def test_rendered_prompt_does_not_leak_expectations(self) -> None:
         rendered = validate_evals.render_prompt(self.cases["under-evidenced-cost"])
         self.assertIn(

@@ -50,12 +50,17 @@ def compare(payload):
     keys, values = fields(payload["key_fields"]), fields(payload["value_fields"])
     require(not set(keys) & set(values), "key_value_overlap")
     numeric = payload.get("numeric_fields", [])
-    require(isinstance(numeric, list) and set(numeric) <= set(values) and len(set(numeric)) == len(numeric), "invalid_numeric_fields")
+    require(isinstance(numeric, list) and all(isinstance(field, str) for field in numeric)
+            and set(numeric) <= set(values) and len(set(numeric)) == len(numeric), "invalid_numeric_fields")
     left, right = rows(payload["left"], keys, values), rows(payload["right"], keys, values)
+    require(left or right, "empty_comparison")
     changes = []
     total = 0
     for key in sorted(set(left) | set(right)):
         if key not in left or key not in right:
+            row = left[key] if key in left else right[key]
+            for field in numeric:
+                decimal(row[field])
             items = [{"key": json.loads(key), "kind": "added" if key not in left else "removed"}]
         else:
             items = []

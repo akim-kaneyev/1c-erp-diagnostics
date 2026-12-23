@@ -1,6 +1,6 @@
 {
   "algorithm": "sha256",
-  "file_count": 88,
+  "file_count": 91,
   "files": [
     {
       "path": ".agents/skills/one-c-erp-diagnostics/SKILL.md",
@@ -14,8 +14,8 @@
     },
     {
       "path": "SKILL.md",
-      "sha256": "a052f280fbb601385ffcabacbf9ef456fee54bbe78d5d64313210af63e20c7f8",
-      "size_bytes": 26697
+      "sha256": "deb6cc78e418d7f2fd37ae0680358c8d754589d5bca47ab5af60b9d9abc3fcc9",
+      "size_bytes": 27561
     },
     {
       "path": "checklists/accounting.md",
@@ -144,13 +144,13 @@
     },
     {
       "path": "plugins/one-c-erp-diagnostics/skills/one-c-erp-capability-discovery/SKILL.md",
-      "sha256": "6439b940ad3fd6ca3af91db9e8a536ff72d5fc243e98bdb6540748987bc94b6d",
-      "size_bytes": 4894
+      "sha256": "c640ab411fd3c007efe0facd41a9bbebe774cbf273e51ac2e3bc1567a5440f06",
+      "size_bytes": 5299
     },
     {
       "path": "plugins/one-c-erp-diagnostics/skills/one-c-erp-case-state/SKILL.md",
-      "sha256": "5ee0c846d0703efa4964c4f5f26bf8d26cad3ca4ef2eba1d98c246a47c4765c8",
-      "size_bytes": 1194
+      "sha256": "77061f01b1d13ed7ec16a63f01a288a48920005f6220be6425ba6a9bef0f2e7b",
+      "size_bytes": 2986
     },
     {
       "path": "plugins/one-c-erp-diagnostics/skills/one-c-erp-case-state/assets/STATE.json",
@@ -161,6 +161,16 @@
       "path": "plugins/one-c-erp-diagnostics/skills/one-c-erp-case-state/references/state-integrity.md",
       "sha256": "4155359252a30ef5ab267a1c16a75e8e8bd4b74241a9ebf2239dfb6c257d2101",
       "size_bytes": 4795
+    },
+    {
+      "path": "plugins/one-c-erp-diagnostics/skills/one-c-erp-case-state/scripts/checkpoint.py",
+      "sha256": "8fd61d10070709565ab79072e087026f547f03bb930b48fd26f0f1912e53971c",
+      "size_bytes": 6813
+    },
+    {
+      "path": "plugins/one-c-erp-diagnostics/skills/one-c-erp-case-state/scripts/stage_revision.py",
+      "sha256": "13aa19468ddf903ed4c7021a6ec42b92868540c023f5c4c5c38161142cae5969",
+      "size_bytes": 7141
     },
     {
       "path": "plugins/one-c-erp-diagnostics/skills/one-c-erp-case-state/scripts/validate_case_state.py",
@@ -179,8 +189,8 @@
     },
     {
       "path": "plugins/one-c-erp-diagnostics/skills/one-c-erp-companion-plugins/references/plugin-updates.md",
-      "sha256": "e86fe61341d0d25fab05c5539895b228b66dc71296ebd5bb3166ded711a62c12",
-      "size_bytes": 4904
+      "sha256": "75938aafb5cc8c628f7471faf633f3660742b8fb10b46dc5a95a3859aa212df6",
+      "size_bytes": 5139
     },
     {
       "path": "plugins/one-c-erp-diagnostics/skills/one-c-erp-compare-documents/SKILL.md",
@@ -214,8 +224,8 @@
     },
     {
       "path": "plugins/one-c-erp-diagnostics/skills/one-c-erp-diagnostics/SKILL.md",
-      "sha256": "5aff7cde303fc33cc3a0f09fba9601cb278654beab8bcf8594c0b486ecfed13d",
-      "size_bytes": 19794
+      "sha256": "1305c8b75e18128ffbc90a1e5a18ae0ed2bb5d079ed40f0a64a0b96ddc74b023",
+      "size_bytes": 20659
     },
     {
       "path": "plugins/one-c-erp-diagnostics/skills/one-c-erp-dynamic-plan/SKILL.md",
@@ -224,8 +234,13 @@
     },
     {
       "path": "plugins/one-c-erp-diagnostics/skills/one-c-erp-evidence-intake/SKILL.md",
-      "sha256": "f3b3b0d1e18ce1b1ff42fb3187a0d7b45e6c0919aed10eecce2456645d718a85",
-      "size_bytes": 4419
+      "sha256": "6c6e8b2497b0c8e35b86c9a11017c68eaf72a48793ce2d3bf14c6c3f8bd71dfb",
+      "size_bytes": 5357
+    },
+    {
+      "path": "plugins/one-c-erp-diagnostics/skills/one-c-erp-evidence-intake/references/screen-observation.ru.md",
+      "sha256": "f90ab66b2d41ec1b6e2521b46212cb0114943c5b12fc59a4d7ca75fb3b23a1bc",
+      "size_bytes": 7125
     },
     {
       "path": "plugins/one-c-erp-diagnostics/skills/one-c-erp-evidence-synthesis/SKILL.md",
@@ -363,14 +378,14 @@
       "size_bytes": 27198
     },
     {
-      "path": "plugins/one-c-erp-diagnostics/ui/dist/assets/index-2aom33nW.css",
-      "sha256": "14fd4716cc79d60cca9f481d8afcf581db560fba46161386f8525efca8e04c95",
-      "size_bytes": 15944
+      "path": "plugins/one-c-erp-diagnostics/ui/dist/assets/index--NENHJW1.js",
+      "sha256": "6cbcdd1165499c00d967c88abdf277d7553fd9b9363c27402f755df199f2b1e3",
+      "size_bytes": 597451
     },
     {
-      "path": "plugins/one-c-erp-diagnostics/ui/dist/assets/index-OAHvVVPV.js",
-      "sha256": "73527985af162ee6bb5f31df8be5898d775be56acb30ae608b9f2269c4b07ad7",
-      "size_bytes": 594875
+      "path": "plugins/one-c-erp-diagnostics/ui/dist/assets/index-CMC3VWoz.css",
+      "sha256": "4cbc6f7773b14c4d1c46486c18ee4f0958e47820a221c0e116e97fcfffdf8d85",
+      "size_bytes": 16113
     },
     {
       "path": "plugins/one-c-erp-diagnostics/ui/dist/assets/logo-BWUTSQcX.png",
@@ -378,13 +393,13 @@
       "size_bytes": 5577
     },
     {
-      "path": "plugins/one-c-erp-diagnostics/ui/dist/assets/sheet-presentation-BeZ33ukX.js",
-      "sha256": "f03c05d583da584bb7f995ea6837a4da7fe62b162cc80c61f78fa8e8ccd4cbf0",
+      "path": "plugins/one-c-erp-diagnostics/ui/dist/assets/sheet-presentation-JLq-RFxI.js",
+      "sha256": "a0896d69b8cb0bb02f1a4e45f624d161b52b70173e48eb999e8bb4788569b5d3",
       "size_bytes": 36315
     },
     {
       "path": "plugins/one-c-erp-diagnostics/ui/dist/build.json",
-      "sha256": "ed11c81ad0225b06a1c323bbf16bde72cb81176a16c262a5739ea8c4291acf8c",
+      "sha256": "4c71e80364860b5b92516f6d60a023a6426021600f04d66713711923e07c9699",
       "size_bytes": 4224
     },
     {
@@ -394,7 +409,7 @@
     },
     {
       "path": "plugins/one-c-erp-diagnostics/ui/dist/index.html",
-      "sha256": "9b1facef5c6800ec5df34e8b9b4ec53f763380fd219db73c57e074b4ef825e86",
+      "sha256": "e5395658dbe577515e434ee41f7314392a483d1acc1ec1b02ebc6099f26124e3",
       "size_bytes": 463
     },
     {
@@ -409,8 +424,8 @@
     },
     {
       "path": "plugins/one-c-erp-diagnostics/ui/workbench.py",
-      "sha256": "0bf4d38adc67cdac67bad1c41e745758ff318a898722268b178829154c9ecd7d",
-      "size_bytes": 16366
+      "sha256": "22675cd5fa4ddb9c9f538c36d215dff7adafb52a086372317f09407bd0978a0a",
+      "size_bytes": 17320
     },
     {
       "path": "plugins/one-c-erp-diagnostics/ui/workbench_common.py",
@@ -419,18 +434,18 @@
     },
     {
       "path": "plugins/one-c-erp-diagnostics/ui/workbench_scenarios.py",
-      "sha256": "917d76857b08a43cc101ab9df119cb3e4fd5333b53dabea10c0d3a92e704460e",
-      "size_bytes": 7247
+      "sha256": "88d1bfc715a1d6ee03c79e409efbe9dfb8218224130ddb502ac37bfbc91f1918",
+      "size_bytes": 7488
     },
     {
       "path": "plugins/one-c-erp-diagnostics/ui/workbench_storage.py",
-      "sha256": "a3b5ac5ddcb5e22b45610e119a33fe77ab2a0f091e12e760da365ec8401bcc4e",
-      "size_bytes": 10593
+      "sha256": "04f96e202ba3a4fe0af4fc5ab708887b898d14b0f14d30205f7ac966d5f1dc63",
+      "size_bytes": 11339
     },
     {
       "path": "skills/one-c-erp-diagnostics/SKILL.md",
-      "sha256": "6fdcf3ccbe328a1396f66aa08ef8bffd330b96875b3ef4a9bf89ae23ffbb780c",
-      "size_bytes": 15788
+      "sha256": "0fc5fbe3511925517d3e17fe6acd2b1447f30ca83fe59801d768bc49fa22f5ec",
+      "size_bytes": 16653
     },
     {
       "path": "templates/case/STATE.json",
@@ -443,7 +458,7 @@
       "size_bytes": 4699
     }
   ],
-  "manifest_sha256": "420790763cef91a6bd4dcb4badda20ef39e9a9ac0a1806222c4e398f9fa08bcc",
+  "manifest_sha256": "f3995b913311d4be3457da4805b41becc49781567a4442e50d90e91a650d307b",
   "schema_version": 1,
   "scope": "1C ERP Diagnostics runtime skill, playbook, checklist and state surfaces",
   "text_normalization": "CRLF and CR are normalized to LF for known text extensions"
